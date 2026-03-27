@@ -1,4 +1,5 @@
 import logging
+import time
 from fastapi import APIRouter
 from app.services import llm_service
 from app.services.llm_service import parse_json
@@ -15,6 +16,7 @@ router = APIRouter(prefix="/api/listening", tags=["listening"])
 @router.get("/topics")
 async def get_listening_topics():
     """Get available listening exercise topics."""
+    logger.info("[Listening] GET topics")
     return {"topics": LISTENING_TOPICS}
 
 
@@ -27,8 +29,10 @@ async def generate_listening_exercise(
 ):
     """Generate a listening comprehension exercise."""
     topic_text = topic or "daily life"
+    logger.info("[Listening] Generating exercise: topic='%s' difficulty=%s model=%s", topic_text, difficulty, model)
+    t0 = time.time()
 
-    prompt = f"Generate a listening comprehension exercise about \'{topic_text}\' at {difficulty} difficulty level."
+    prompt = f"Generate a listening comprehension exercise about '{topic_text}' at {difficulty} difficulty level."
 
     raw = await llm_service.generate(
         prompt=prompt, system=LISTENING_SYSTEM, model=model, thinking=thinking, json_mode=True
@@ -40,6 +44,10 @@ async def generate_listening_exercise(
         "difficulty": difficulty,
         "questions": [],
     })
+
+    elapsed = round((time.time() - t0) * 1000)
+    passage_len = len(data.get("passage", ""))
+    logger.info("[Listening] Exercise generated in %dms: passage=%d chars, %d key_points", elapsed, passage_len, len(data.get("key_points", [])))
     return data
 
 
@@ -51,7 +59,10 @@ async def evaluate_listening(
     model: str | None = None,
     thinking: bool = False,
 ):
-    """Evaluate user\'s listening comprehension answer."""
+    """Evaluate user's listening comprehension answer."""
+    logger.info("[Listening] Evaluating answer: answer_len=%d", len(user_answer))
+    t0 = time.time()
+
     prompt = LISTENING_EVALUATE.format(
         passage=passage,
         key_points=key_points,
@@ -64,4 +75,7 @@ async def evaluate_listening(
         "feedback": raw,
         "missed_points": [],
     })
+
+    elapsed = round((time.time() - t0) * 1000)
+    logger.info("[Listening] Evaluation done in %dms: score=%s", elapsed, data.get("score"))
     return data

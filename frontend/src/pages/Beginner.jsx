@@ -6,6 +6,7 @@ import WordDisplay from '../components/WordDisplay';
 import Spectrum from '../components/Spectrum';
 import ThemeToggle from '../components/ThemeToggle';
 import ThinkingToggle from '../components/ThinkingToggle';
+import SettingsModal from '../components/SettingsModal';
 import { useAudioRecorder } from '../hooks/useAudioRecorder';
 import { useAudioPlayer } from '../hooks/useAudioPlayer';
 import {
@@ -31,6 +32,7 @@ export default function Beginner() {
   const [loading, setLoading] = useState(false);
   const [thinking, setThinking] = useState(false);
   const [model] = useState(() => localStorage.getItem('ebgliseu-model') || null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const loadExercise = useCallback(async () => {
     setLoading(true);
@@ -159,9 +161,14 @@ export default function Beginner() {
         <div className="header-actions">
           {streak > 2 && <div className="header-streak">Streak: {streak} &#128293;</div>}
           <ThinkingToggle thinking={thinking} onToggle={() => setThinking((t) => !t)} />
+          <button className="btn-icon" onClick={() => setSettingsOpen(true)} style={{ width: '2.5rem', height: '2.5rem' }}>
+            <span className="material-symbols-outlined" style={{ fontSize: '1.25rem' }}>settings</span>
+          </button>
           <ThemeToggle />
         </div>
       </header>
+
+      <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
 
       <main
         style={{
@@ -169,14 +176,17 @@ export default function Beginner() {
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          padding: '6rem 1.5rem 3rem',
+          padding: '5.5rem 1.5rem 1rem',
           maxWidth: '40rem',
           margin: '0 auto',
+          height: '100vh',
+          height: '100dvh',
+          overflow: 'hidden',
         }}
       >
         {!exercise ? (
           /* ── Start screen ── */
-          <div className="glow-wrapper" style={{ width: '100%', marginTop: '4rem' }}>
+          <div className="glow-wrapper" style={{ width: '100%', marginTop: '2rem' }}>
             <div className="learning-card">
               <div className="learning-card-mesh" />
               <div style={{ textAlign: 'center', position: 'relative', zIndex: 10 }}>

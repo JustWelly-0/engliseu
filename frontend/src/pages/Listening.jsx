@@ -4,6 +4,7 @@ import Spectrum from '../components/Spectrum';
 import StatusBadge from '../components/StatusBadge';
 import ThemeToggle from '../components/ThemeToggle';
 import ThinkingToggle from '../components/ThinkingToggle';
+import SettingsModal from '../components/SettingsModal';
 import { useAudioPlayer } from '../hooks/useAudioPlayer';
 import {
   getListeningTopics,
@@ -29,6 +30,8 @@ export default function Listening() {
   const [thinking, setThinking] = useState(false);
   const [model] = useState(() => localStorage.getItem('ebgliseu-model') || null);
   const [selectedTopicId, setSelectedTopicId] = useState(null);
+  const [drawerOpen, setDrawerOpen] = useState(true);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   useEffect(() => {
     getListeningTopics()
@@ -48,6 +51,7 @@ export default function Listening() {
       try {
         const data = await generateListeningExercise(topic, difficulty, model, thinking);
         setExercise(data);
+        setDrawerOpen(false);
         setStatusText('Edge is speaking...');
         const blob = await synthesizeSpeech(data.passage);
         play(blob);
@@ -68,9 +72,7 @@ export default function Listening() {
     try {
       const blob = await synthesizeSpeech(exercise.passage);
       play(blob);
-    } catch {
-      /* ignore */
-    }
+    } catch { /* ignore */ }
   }, [exercise, play]);
 
   const replaySlowPassage = useCallback(async () => {
@@ -78,9 +80,7 @@ export default function Listening() {
     try {
       const blob = await synthesizeSlow(exercise.passage);
       play(blob);
-    } catch {
-      /* ignore */
-    }
+    } catch { /* ignore */ }
   }, [exercise, play]);
 
   const submitAnswer = useCallback(async () => {
@@ -98,9 +98,7 @@ export default function Listening() {
       );
       setResult(data);
       setStatus(data.is_correct ? 'success' : 'idle');
-      setStatusText(
-        data.is_correct ? 'Great comprehension!' : 'Keep practicing your listening.',
-      );
+      setStatusText(data.is_correct ? 'Great comprehension!' : 'Keep practicing your listening.');
     } catch {
       setStatus('idle');
       setStatusText('Error evaluating. Try again.');
@@ -116,256 +114,204 @@ export default function Listening() {
     setSelectedTopicId(null);
     setStatus('idle');
     setStatusText('Choose a topic to start');
+    setDrawerOpen(true);
   }, []);
 
   const filteredTopics = topics.filter((t) => !t.difficulty || t.difficulty === difficulty);
+  const scoreClass = result?.score >= 80 ? 'score-high' : result?.score >= 50 ? 'score-medium' : 'score-low';
 
   return (
     <>
       {/* Background */}
       <div className="bg-decoration">
-        <div
-          className="bg-blob bg-blob-secondary"
-          style={{ top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: '50rem', height: '50rem' }}
-        />
+        <div className="bg-blob bg-blob-secondary" style={{ top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: '50rem', height: '50rem' }} />
       </div>
 
       {/* Header */}
       <header className="header-bar">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
           <button className="btn-icon" onClick={() => navigate('/')}>
             <span className="material-symbols-outlined">arrow_back_ios_new</span>
           </button>
           <div>
-            <span className="header-logo">Ebgliseu</span>
-            <div className="header-mode">
-              <span className="header-mode-dot" />
-              <span className="header-mode-text">Listening Mode</span>
-            </div>
+            <h1 className="navbar-title">Listening</h1>
+            <p className="navbar-subtitle">Listen to Edge and test your comprehension</p>
           </div>
         </div>
         <div className="header-actions">
+          <div className="mode-toggle">
+            {['easy', 'medium', 'hard'].map((d) => (
+              <button key={d} className={`mode-toggle-btn${difficulty === d ? ' active' : ''}`} onClick={() => setDifficulty(d)} style={{ textTransform: 'capitalize' }}>
+                {d}
+              </button>
+            ))}
+          </div>
           <ThinkingToggle thinking={thinking} onToggle={() => setThinking((t) => !t)} />
+          <button className="btn-icon" onClick={() => setSettingsOpen(true)} style={{ width: '2.5rem', height: '2.5rem' }}>
+            <span className="material-symbols-outlined" style={{ fontSize: '1.25rem' }}>settings</span>
+          </button>
           <ThemeToggle />
         </div>
       </header>
 
-      <main className="app-layout">
-        {/* Page header */}
-        <div style={{ marginBottom: '1.5rem' }} className="fade-in">
-          <h1 className="page-title">Listening</h1>
-          <p className="page-subtitle">Listen to Edge and test your comprehension</p>
-        </div>
+      <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
 
-        <div className="page-sidebar-layout">
-          {/* ── LEFT: Topic & Difficulty Panel ── */}
-          <aside style={{ position: 'sticky', top: '7rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            {/* Active exercise badge */}
-            {exercise && (
-              <div
-                className="glass-card fade-in"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.75rem',
-                  padding: '0.875rem 1.25rem',
-                  background: 'color-mix(in srgb, var(--secondary-container) 15%, transparent)',
-                  borderColor: 'color-mix(in srgb, var(--secondary) 25%, transparent)',
-                }}
+      <main className="app-layout-full">
+        {/* ── Speaker Section with Topic Drawer ── */}
+        <section className="edge-section" style={{ position: 'relative', overflow: 'hidden', flexShrink: 0 }}>
+          <div className="edge-section-gradient" />
+          <div style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem' }}>
+            <div style={{ textAlign: 'center' }}>
+              <p className="edge-label">{exercise ? (exercise.topic || 'Listening Exercise') : 'Choose a Topic'}</p>
+              <h1 className="edge-title" style={{ fontSize: 'clamp(1.5rem, 3vw, 2rem)' }}>Edge</h1>
+            </div>
+            <Spectrum active={isPlaying} />
+            <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+              {exercise && !isPlaying && <div className="talk-btn-ping" />}
+              <button
+                className={`talk-btn ${isPlaying ? 'talk-btn-recording' : 'talk-btn-idle'}`}
+                onClick={replayPassage}
+                disabled={loading || !exercise}
+                aria-label="Play audio"
               >
-                <span className="material-symbols-outlined" style={{ color: 'var(--secondary)', fontSize: '1.125rem' }}>
-                  radio_button_checked
+                <span className="material-symbols-outlined" style={{ fontSize: '2rem', color: isPlaying ? '#fff' : 'var(--on-primary-container)', fontVariationSettings: "'FILL' 1" }}>
+                  {isPlaying ? 'graphic_eq' : 'volume_up'}
                 </span>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <p className="section-label">Active Exercise</p>
-                  <p style={{ fontSize: '0.875rem', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {exercise.topic || 'Listening Exercise'}
-                  </p>
-                </div>
+              </button>
+            </div>
+            <div style={{ display: 'flex', gap: '0.5rem' }}>
+              {exercise && (
+                <button className="btn btn-secondary" onClick={replaySlowPassage} disabled={isPlaying} style={{ fontSize: '0.75rem', padding: '0.375rem 0.75rem' }}>
+                  <span className="material-symbols-outlined" style={{ fontSize: '0.875rem' }}>slow_motion_video</span>
+                  Slow
+                </button>
+              )}
+            </div>
+            <StatusBadge status={status} text={statusText} />
+            {exercise && !drawerOpen && (
+              <div style={{ display: 'flex', gap: '0.5rem' }}>
+                <button className="btn btn-ghost" style={{ fontSize: '0.75rem' }} onClick={() => setDrawerOpen(true)}>
+                  <span className="material-symbols-outlined" style={{ fontSize: '0.875rem' }}>tune</span>
+                  Change Topic
+                </button>
+                <button className="btn btn-ghost" style={{ fontSize: '0.75rem' }} onClick={resetExercise}>
+                  <span className="material-symbols-outlined" style={{ fontSize: '0.875rem' }}>refresh</span>
+                  New Exercise
+                </button>
               </div>
             )}
+          </div>
 
-            {/* Difficulty selector */}
-            <div className="glass-card">
-              <p className="section-label" style={{ marginBottom: '0.625rem' }}>Difficulty</p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                {[
-                  { id: 'easy', icon: 'sentiment_satisfied' },
-                  { id: 'medium', icon: 'psychology' },
-                  { id: 'hard', icon: 'bolt' },
-                ].map(({ id, icon }) => (
-                  <button
-                    key={id}
-                    className={`btn ${difficulty === id ? 'btn-primary' : 'btn-secondary'}`}
-                    style={{ justifyContent: 'flex-start', padding: '0.625rem 1rem', fontSize: '0.8125rem', textTransform: 'capitalize' }}
-                    onClick={() => setDifficulty(id)}
-                  >
-                    <span className="material-symbols-outlined" style={{ fontSize: '1rem' }}>{icon}</span>
-                    {id}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Topics */}
-            <div className="glass-card" style={{ flex: 1 }}>
-              <p className="section-label" style={{ marginBottom: '0.625rem' }}>Topics</p>
-              <div className="sidebar-topic-list">
+          {/* Topic Drawer Overlay */}
+          <div className={`topic-drawer${drawerOpen ? ' topic-drawer-open' : ''}`}>
+            <div className="topic-drawer-content">
+              <h2 style={{ fontSize: '1.125rem', fontWeight: 800, marginBottom: '0.25rem' }}>Pick a Topic</h2>
+              <p style={{ fontSize: '0.75rem', color: 'var(--on-surface-variant)', marginBottom: '1rem' }}>Choose a topic to start your listening exercise</p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', justifyContent: 'center', maxWidth: '32rem' }}>
                 {filteredTopics.length === 0 ? (
                   <p style={{ fontSize: '0.8125rem', color: 'var(--outline)' }}>No topics for this difficulty.</p>
                 ) : (
                   filteredTopics.map((t) => (
                     <button
                       key={t.id}
-                      className={`topic-card ${selectedTopicId === t.id ? 'topic-card-active' : ''}`}
+                      className={`topic-card${selectedTopicId === t.id ? ' topic-card-active' : ''}`}
                       onClick={() => startExercise(t.title, t.id)}
                       disabled={loading}
+                      style={{ padding: '0.5rem 0.875rem' }}
                     >
-                      <p className="topic-card-title">{t.title}</p>
+                      <p className="topic-card-title" style={{ fontSize: '0.8125rem' }}>{t.title}</p>
                     </button>
                   ))
                 )}
               </div>
               {exercise && (
-                <button className="btn btn-ghost" style={{ width: '100%', marginTop: '1rem' }} onClick={resetExercise}>
-                  <span className="material-symbols-outlined" style={{ fontSize: '1rem' }}>refresh</span>
-                  New Exercise
-                </button>
+                <button className="btn btn-ghost" style={{ marginTop: '1rem' }} onClick={() => setDrawerOpen(false)}>Close</button>
               )}
             </div>
-          </aside>
+          </div>
+        </section>
 
-          {/* ── RIGHT: Exercise Area ── */}
-          <div>
-            {!exercise ? (
-              /* Empty State */
-              <div className="glass-card empty-state fade-in">
-                <span className="material-symbols-outlined" style={{ fontSize: '4rem', opacity: 0.2 }}>headphones</span>
-                <div>
-                  <p style={{ fontSize: '1.125rem', fontWeight: 700, marginBottom: '0.5rem' }}>Ready to Listen</p>
-                  <p style={{ fontSize: '0.875rem', maxWidth: '22rem' }}>
-                    Choose a difficulty and topic on the left. Edge will speak and you&apos;ll test your comprehension.
-                  </p>
+        {/* ── Content Grid ── */}
+        <div className="conversation-grid" style={{ marginTop: '1rem', flex: 1, minHeight: 0 }}>
+          {/* Your Answer */}
+          <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+            <h3 className="section-title" style={{ fontSize: '1rem', marginBottom: '0.75rem' }}>Your Answer</h3>
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+              {!exercise ? (
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', padding: '2rem 1rem', color: 'var(--outline)', textAlign: 'center', flex: 1 }}>
+                  <span className="material-symbols-outlined" style={{ fontSize: '2rem', opacity: 0.3 }}>headphones</span>
+                  <p style={{ fontSize: '0.8125rem' }}>Pick a topic to start a listening exercise</p>
                 </div>
-              </div>
-            ) : (
-              /* Exercise */
-              <div className="fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                {/* Speaker Card */}
-                <div className="glow-wrapper">
-                  <div className="learning-card">
-                    <div className="learning-card-mesh" />
-                    <div style={{ textAlign: 'center', position: 'relative', zIndex: 10 }}>
-                      <p className="edge-label" style={{ marginBottom: '0.5rem' }}>Listening Comprehension</p>
-                      <h2 style={{ fontSize: 'clamp(1.5rem, 4vw, 2.5rem)', fontWeight: 900, letterSpacing: '-0.02em', marginBottom: '0.25rem' }}>
-                        {exercise.topic || 'Listen to Edge'}
-                      </h2>
-                      <p className="section-label">{difficulty} difficulty</p>
-                    </div>
-                    <div style={{ marginTop: '2rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1.5rem', position: 'relative', zIndex: 10 }}>
-                      <Spectrum active={isPlaying} />
-                      <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-                        {!isPlaying && <div className="talk-btn-ping" />}
-                        <button
-                          className={`talk-btn ${isPlaying ? 'talk-btn-recording' : 'talk-btn-idle'}`}
-                          onClick={replayPassage}
-                          disabled={loading}
-                          aria-label="Play audio"
-                        >
-                          <span
-                            className="material-symbols-outlined"
-                            style={{ fontSize: '2rem', color: isPlaying ? '#fff' : 'var(--on-primary-container)', fontVariationSettings: "'FILL' 1" }}
-                          >
-                            {isPlaying ? 'graphic_eq' : 'volume_up'}
-                          </span>
-                        </button>
-                      </div>
-                      <div style={{ display: 'flex', gap: '0.75rem' }}>
-                        <button className="btn btn-secondary" onClick={replaySlowPassage} disabled={isPlaying}>
-                          <span className="material-symbols-outlined" style={{ fontSize: '1rem' }}>slow_motion_video</span>
-                          Slow
-                        </button>
-                      </div>
-                      <StatusBadge status={status} text={statusText} />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Answer Card */}
-                <div className="glass-card">
-                  <h3 className="section-title" style={{ marginBottom: '0.75rem' }}>What did Edge talk about?</h3>
+              ) : (
+                <>
                   <textarea
                     className="textarea-glass"
                     placeholder="Type what you understood from Edge's speech..."
                     value={userAnswer}
                     onChange={(e) => setUserAnswer(e.target.value)}
                     disabled={!!result}
+                    style={{ flex: 1, minHeight: '5rem', resize: 'none' }}
                   />
                   {!result && (
-                    <button
-                      className="btn btn-primary"
-                      style={{ marginTop: '0.75rem', width: '100%' }}
-                      onClick={submitAnswer}
-                      disabled={loading || !userAnswer.trim()}
-                    >
+                    <button className="btn btn-primary" style={{ marginTop: '0.75rem', width: '100%' }} onClick={submitAnswer} disabled={loading || !userAnswer.trim()}>
                       {loading ? 'Evaluating...' : 'Submit Answer'}
                     </button>
                   )}
                   {exercise.questions && exercise.questions.length > 0 && !result && (
-                    <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid var(--ghost-border)' }}>
-                      <p className="section-label" style={{ marginBottom: '0.5rem' }}>Hints &mdash; think about:</p>
+                    <div style={{ marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid var(--ghost-border)' }}>
+                      <p className="section-label" style={{ marginBottom: '0.375rem' }}>Hints:</p>
                       {exercise.questions.map((q, i) => (
-                        <p key={i} style={{ fontSize: '0.8125rem', color: 'var(--on-surface-variant)', marginBottom: '0.25rem' }}>
-                          &bull; {q}
-                        </p>
+                        <p key={i} style={{ fontSize: '0.75rem', color: 'var(--on-surface-variant)', marginBottom: '0.125rem' }}>&bull; {q}</p>
                       ))}
                     </div>
                   )}
-                </div>
+                </>
+              )}
+            </div>
+          </div>
 
-                {/* Result Card */}
-                {result && (
-                  <div className="glass-card fade-in">
-                    <h3 className="section-title" style={{ marginBottom: '1rem' }}>Result</h3>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', marginBottom: '1.25rem' }}>
-                      <div className={`score-circle ${scoreClass}`}>{Math.round(result.score)}</div>
-                      <div>
-                        <p style={{ fontWeight: 700, fontSize: '1.125rem', marginBottom: '0.25rem' }}>
-                          {result.is_correct ? 'Great Comprehension!' : 'Keep Practicing'}
-                        </p>
-                        <p style={{ fontSize: '0.875rem', color: 'var(--on-surface-variant)', lineHeight: 1.6 }}>
-                          {result.feedback}
-                        </p>
-                      </div>
+          {/* Result */}
+          <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+            <h3 className="section-title" style={{ fontSize: '1rem', marginBottom: '0.75rem' }}>Result</h3>
+            <div style={{ flex: 1, overflowY: 'auto' }}>
+              {!result ? (
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', padding: '2rem 1rem', color: 'var(--outline)', textAlign: 'center' }}>
+                  <span className="material-symbols-outlined" style={{ fontSize: '2rem', opacity: 0.3 }}>quiz</span>
+                  <p style={{ fontSize: '0.8125rem' }}>{exercise ? 'Submit your answer to see results' : 'Results will appear here'}</p>
+                </div>
+              ) : (
+                <div className="fade-in">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
+                    <div className={`score-circle ${scoreClass}`} style={{ width: '3.5rem', height: '3.5rem', fontSize: '1.125rem' }}>
+                      {Math.round(result.score)}
                     </div>
-                    {result.missed_points && result.missed_points.length > 0 && (
-                      <div style={{ marginBottom: '1rem', paddingBottom: '1rem', borderBottom: '1px solid var(--ghost-border)' }}>
-                        <p className="section-label" style={{ marginBottom: '0.5rem' }}>Missed Points</p>
-                        {result.missed_points.map((p, i) => (
-                          <p key={i} style={{ fontSize: '0.8125rem', color: 'var(--on-surface-variant)', marginBottom: '0.25rem' }}>
-                            &bull; {p}
-                          </p>
-                        ))}
-                      </div>
-                    )}
-                    <button className="btn btn-secondary" onClick={() => setShowTranscript((s) => !s)}>
-                      <span className="material-symbols-outlined" style={{ fontSize: '1rem' }}>
-                        {showTranscript ? 'visibility_off' : 'visibility'}
-                      </span>
-                      {showTranscript ? 'Hide' : 'Show'} Transcript
-                    </button>
-                    {showTranscript && (
-                      <div
-                        className="fade-in"
-                        style={{ marginTop: '1rem', padding: '1rem', background: 'var(--surface-container-lowest)', borderRadius: '0.75rem', fontSize: '0.875rem', lineHeight: 1.7, color: 'var(--on-surface-variant)' }}
-                      >
-                        {exercise.passage}
-                      </div>
-                    )}
+                    <div>
+                      <p style={{ fontWeight: 700, fontSize: '1rem', marginBottom: '0.125rem' }}>
+                        {result.is_correct ? 'Great Comprehension!' : 'Keep Practicing'}
+                      </p>
+                      <p style={{ fontSize: '0.8125rem', color: 'var(--on-surface-variant)', lineHeight: 1.5 }}>{result.feedback}</p>
+                    </div>
                   </div>
-                )}
-              </div>
-            )}
+                  {result.missed_points && result.missed_points.length > 0 && (
+                    <div style={{ marginBottom: '0.75rem', paddingBottom: '0.75rem', borderBottom: '1px solid var(--ghost-border)' }}>
+                      <p className="section-label" style={{ marginBottom: '0.375rem' }}>Missed Points</p>
+                      {result.missed_points.map((p, i) => (
+                        <p key={i} style={{ fontSize: '0.75rem', color: 'var(--on-surface-variant)', marginBottom: '0.125rem' }}>&bull; {p}</p>
+                      ))}
+                    </div>
+                  )}
+                  <button className="btn btn-secondary" style={{ fontSize: '0.8125rem' }} onClick={() => setShowTranscript((s) => !s)}>
+                    <span className="material-symbols-outlined" style={{ fontSize: '1rem' }}>{showTranscript ? 'visibility_off' : 'visibility'}</span>
+                    {showTranscript ? 'Hide' : 'Show'} Transcript
+                  </button>
+                  {showTranscript && (
+                    <div className="fade-in" style={{ marginTop: '0.75rem', padding: '0.75rem', background: 'var(--surface-container-lowest)', borderRadius: '0.75rem', fontSize: '0.8125rem', lineHeight: 1.6, color: 'var(--on-surface-variant)' }}>
+                      {exercise.passage}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </main>

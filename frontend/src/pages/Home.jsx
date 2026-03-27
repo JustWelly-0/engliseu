@@ -1,5 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import ThemeToggle from '../components/ThemeToggle';
+import SettingsModal from '../components/SettingsModal';
+import { useState } from 'react';
 
 const levels = [
   {
@@ -43,6 +45,7 @@ const levels = [
 
 export default function Home() {
   const navigate = useNavigate();
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   return (
     <>
@@ -56,23 +59,25 @@ export default function Home() {
       <header className="header-bar">
         <span className="header-logo">Ebgliseu</span>
         <nav className="header-actions">
-          <button className="btn-icon" onClick={() => navigate('/settings')}>
+          <button className="btn-icon" onClick={() => setSettingsOpen(true)}>
             <span className="material-symbols-outlined">settings</span>
           </button>
           <ThemeToggle />
         </nav>
       </header>
 
+      <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+
       {/* Main */}
-      <main style={{ padding: '7rem 1.5rem 4rem', maxWidth: '80rem', margin: '0 auto', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <main style={{ padding: '5.5rem 1.5rem 1rem', maxWidth: '80rem', margin: '0 auto', height: '100vh', height: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
         <div className="glass-card-hero" style={{ width: '100%' }}>
           {/* Header section */}
-          <div style={{ textAlign: 'center', marginBottom: '3rem', position: 'relative', zIndex: 10 }}>
-            <div className="badge" style={{ marginBottom: '1.5rem' }}>Welcome</div>
-            <h1 style={{ fontSize: 'clamp(2rem, 5vw, 3.5rem)', fontWeight: 700, letterSpacing: '-0.03em', marginBottom: '1rem' }}>
+          <div style={{ textAlign: 'center', marginBottom: '2rem', position: 'relative', zIndex: 10 }}>
+            <div className="badge" style={{ marginBottom: '1rem' }}>Welcome</div>
+            <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 3rem)', fontWeight: 700, letterSpacing: '-0.03em', marginBottom: '0.5rem' }}>
               Choose Your <em style={{ color: 'var(--primary)', fontStyle: 'italic' }}>English Journey</em>
             </h1>
-            <p style={{ color: 'var(--on-surface-variant)', maxWidth: '36rem', margin: '0 auto', fontSize: '1.125rem', lineHeight: 1.6 }}>
+            <p style={{ color: 'var(--on-surface-variant)', maxWidth: '36rem', margin: '0 auto', fontSize: '1rem', lineHeight: 1.5 }}>
               Personalized paths designed to take your communication skills from foundation to professional mastery.
             </p>
           </div>
@@ -107,14 +112,14 @@ export default function Home() {
 
           {/* Footer AI section */}
           <div style={{
-            marginTop: '3rem',
-            paddingTop: '2.5rem',
+            marginTop: '2rem',
+            paddingTop: '1.5rem',
             borderTop: '1px solid var(--ghost-border)',
             display: 'flex',
             flexWrap: 'wrap',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: '1.5rem',
+            gap: '1rem',
             position: 'relative',
             zIndex: 10,
           }}>

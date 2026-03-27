@@ -4,6 +4,31 @@ All notable changes to Ebgliseu are documented here.
 
 ---
 
+## [0.3.0] — 2026-03-28
+
+### Added
+- **Real-time conversation mode** — Intermediate and Advanced pages now generate Edge's response one turn at a time instead of pre-generating a full 4-turn script upfront. Flow: pick topic → LLM generates opening line only → user speaks → STT transcribes → LLM generates next turn from rolling history → repeat. Reduces time-to-first-words from ~2–3 s to ~500–900 ms.
+- **Per-turn response timing badge** — inline `⚡ Xms` indicator inside the Edge card shows how fast the LLM responded each turn. Logged to browser console for comparison.
+- **Console logging across all pages** — structured `[Conversation]`, `[Listening]`, `[Beginner]` prefixed logs for topic load, generation timing, STT result, TTS timing, accuracy, and error states.
+- **Topic drawer overlay** — replaced the 2-column sidebar layout on Conversation and Listening pages with a frosted-glass overlay that slides open inside the Edge card. Users see the Edge card and all content cards immediately on load; the drawer fades out once a topic is selected and can be re-opened via "Change Topic".
+- **AI Feedback inline in Edge card** — the standalone feedback card below the grid has been moved inside the Edge/Speaker card as a compact single-line bar (lightbulb icon + text + timing badge), freeing up vertical space.
+- **"Edge's Words" panel** — right column on Conversation page now shows IPA word breakdown for Edge's most recent turn instead of the user-script pronunciation card, since in real-time mode there is no pre-written user script.
+
+### Changed
+- **One-page fixed layout** — Conversation and Listening pages now use `height: 100vh; overflow: hidden` with an internal flex column. The Edge/Speaker card is fixed height at the top; content cards fill the remaining height with internal scroll. Users never need to scroll the page itself.
+- **Listening page redesigned** to match Conversation page structure: compact Speaker card at top with topic drawer overlay, 2-column grid below (Your Answer | Result), inline AI Feedback bar, `⚡ Xms` generation timing badge.
+- **Script & Pronunciation card** — full sentence always shown as a quote first; word-by-word IPA breakdown displayed below in a compact inline flow instead of large isolated word tiles.
+- **Navbar titles** — all inner pages (Beginner, Intermediate, Advanced, Listening, Settings) now display the page name and subtitle directly in the fixed header bar, replacing the "Ebgliseu" logo + mode-dot pattern. Duplicate `<h1>` titles removed from `<main>` content.
+- **`INTERMEDIATE_SYSTEM` / `ADVANCED_SYSTEM` prompts** — removed the "generate both sides of the conversation" instruction; prompts now describe Edge as a single conversational agent responding naturally, compatible with per-turn generation.
+- **`conversation.py` router** — `generate_response` endpoint is now the primary path for Conversation pages; `generate_script` remains available but is no longer called by the frontend.
+- **Listening result card** — score circle shrunk to 4 rem and placed inline with the feedback text; Transcript toggle and New Exercise button are grouped as action buttons inside the result card.
+
+### Fixed
+- `Listening.jsx` build error caused by orphaned old JSX content after component closing `}` — removed via `head -n` truncation.
+- Settings page blank right column — replaced single-column narrow layout with a 2-column `.settings-grid` that fills the full page width.
+
+---
+
 ## [0.2.0] — 2026-03-27
 
 ### Added

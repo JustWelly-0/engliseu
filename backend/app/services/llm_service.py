@@ -1,8 +1,12 @@
 import json
+import logging
 import re
+import time
 import httpx
 from fastapi import HTTPException
 from app.config import settings
+
+logger = logging.getLogger(__name__)
 
 # Ollama can be slow on first load or in thinking mode — allow 5 min read timeout
 _OLLAMA_TIMEOUT = httpx.Timeout(connect=10.0, read=300.0, write=10.0, pool=10.0)
@@ -65,6 +69,10 @@ async def generate(
     if json_mode:
         payload["format"] = "json"
 
+    prompt_len = sum(len(m["content"]) for m in messages)
+    logger.info("[LLM] Request: model=%s json_mode=%s thinking=%s prompt_len=%d", model, json_mode, thinking, prompt_len)
+    t0 = time.time()
+
     async with httpx.AsyncClient(timeout=_OLLAMA_TIMEOUT) as client:
         try:
             resp = await client.post(
@@ -73,17 +81,22 @@ async def generate(
             )
             resp.raise_for_status()
         except httpx.ReadTimeout:
+            logger.error("[LLM] Ollama read timeout after %.1fs", time.time() - t0)
             raise HTTPException(
                 status_code=503,
                 detail="Ollama timed out (model may still be loading). Please try again in a few seconds.",
             )
         except httpx.ConnectError:
+            logger.error("[LLM] Cannot connect to Ollama at %s", settings.OLLAMA_BASE_URL)
             raise HTTPException(
                 status_code=503,
                 detail="Cannot reach Ollama. Make sure it is running: ollama serve",
             )
         data = resp.json()
-        return data["message"]["content"]
+        content = data["message"]["content"]
+        elapsed = round((time.time() - t0) * 1000)
+        logger.info("[LLM] Response: %dms, %d chars", elapsed, len(content))
+        return content
 
 
 async def generate_stream(
