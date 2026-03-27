@@ -1,0 +1,158 @@
+me:
+hello! i have something to build. this project is called Ebgliseu. this is a platform to learn how to speak english using fast whisper STT and edge TTS and powered with qwen3.5 0.8B LLM (you can search web for more details). here are the details:
+
+V1: 
+
+This project is to help user learn how to speak english from basic with 3 different levels. here are the each level details:
+Beginner:
+* User just have to learn how to speak one word, use STT to track, does user say it right or wrong. then use LLM to generate the correction.
+* Use LLM to generate what words to exercise, but its should be a sentence, but still speech each words, and if all words already correct, tell user to speak full sentence. if they're pass, then go to other sentence. (you can give suggestion here).
+Intermediate and Advance. In this levels we decide what topic to talking about with LLM, because mostly users dont have idea what to talking about, here are the details:
+* at first place, let user type (input) what topic they wanna talking about and we give them some option.
+* LLM generate the scripts to talking about. so the logic is basically in this levels is just like LLM talking with LLM, but its users that should speak the words or scripts. 
+* so the logic is, user input topi or chose suggestion topics --> LLM generate the topics, what user should say to Edge with nounciation tutorial each word like  good morning : ˌɡo͝od ˈmôrniNG. --> STT process what user says, and generate what they said, and if there's a word that user's spelled wrong, mark the word as red so user can evaluate. --> LLM generate the answer --> TTS speech the generated answer --> audio playback to user listen to --> looping.
+* the difference between Intermediate and Advance is on the scripts. For intermediate, use some common words and the topics is easy like daily life or something that not that deep. and for advance use wider context for both topics and words.
+
+Here's how the UI gonna works. So at first user should chose level, then jump into the UI. 
+For Beginner level, you design how's the UI gonna looks like.
+
+Here are the details for intermediate and advance level:
+On the UI's contents there will be a card called Edge as top card here's the details for top card:
+* agent's UI as spectrum (called Edge.) its agent that user talk with
+* circle click to talk button below agent spectrum.
+* below is come information like "go talking" or something like that, and the circle click to talk button gonna change if user already finish, so user need to click to talk and click to end the talk. add different color to tell the user that the button is active or no. 
+* on bottom edge card, add processing logs like generating, waiting, talking or just anything
+
+below the top card there will be 2 rows cards:
+Left (Conversation Logs):
+* a card that contains the conversation logs between users and Edge.
+
+Right (Pronoun and correction):
+* this card is about scripts logs, there'll be the scripts to talk with the Edge. below each word, there'll be a way how to speech each words like, good morning : ˌɡo͝od ˈmôrniNG.
+* after the user finish speaking, generate STT from user and if user speech wrong (nounciation) then mark the word as red so users can evaluate from here.
+* after 
+* build with codex
+* 3 levels (beginner, intermediate, Advance)
+
+you can add suggestions for the UI details.
+
+UI Style:
+* Minimalist, easy for normies.
+* Liquid Glass
+* card friendly with rounded 28px
+* interactive and great UX
+* white and dark theme
+* good fonts like Inter and other similiar fonts
+
+what i want build:
+* easy to install both on windows and macos
+* one click installation and run file like .bat on windows.
+* work smoothly
+* easy to install and understanding UI UX for normies
+i need your thought and suggestions first
+
+Claude:
+Okay Jerr, I've done my research. Here's my full thoughts and suggestions on **Ebgliseu** before we build.
+
+---
+
+## Tech Stack Reality Check
+
+**The stack is solid.** Here's what I found:
+
+**faster-whisper** — a reimplementation of OpenAI's Whisper using CTranslate2, a fast inference engine for Transformer models — no FFmpeg needed, it bundles PyAV. Works on CPU without GPU, which is great for normies on M4 MacBook or mid-range Windows machines.
+
+**edge-tts** — a Python module that lets you use Microsoft Edge's online TTS service without needing the browser, Windows, or any API key. Free, neural voices, rate/pitch/volume control. The one catch: it requires an internet connection, so it's not offline-capable. This should be fine for your use case.
+
+**Qwen3.5:0.8B via Ollama** — it's 1.0GB, 256K context window, supports text + image, available as `ollama run qwen3.5:0.8b`. It operates in non-thinking mode by default which means faster responses — good for a conversational app. 0.8B is *very* lightweight but might struggle with nuanced pronunciation correction. I'd suggest offering **qwen3.5:2b** (2.7GB) as an upgrade option for better quality.
+
+---
+
+## Architecture Suggestion
+
+I'd recommend a **FastAPI backend + local web frontend** approach rather than a native desktop app. Reasons:
+
+- One `uvicorn` server, browser-based UI = works on Windows, Mac, Linux without complex packaging
+- The `.bat` / `.sh` launcher just starts Ollama + the FastAPI server and opens the browser
+- No Electron, no PyQt, no nightmare dependency trees for normies
+- Your M4 experience from CekAman carries over directly
+
+**Flow:**
+```
+Launcher (.bat/.sh)
+  → checks/starts Ollama with qwen3.5:0.8b
+  → pip install deps (first run only)
+  → starts FastAPI backend (port 8000)
+  → opens browser at localhost:8000
+```
+
+Backend handles: faster-whisper STT, edge-tts TTS, Ollama LLM calls, WebSocket for real-time comms
+Frontend: vanilla HTML/CSS/JS or lightweight React served by FastAPI
+
+---
+
+## My Suggestions for Each Level
+
+### Beginner — my additions
+Your plan is good. Here's what I'd refine:
+
+- **Word difficulty progression** — LLM generates sets of 5 words per "round," sorted by phonetic difficulty (simple CVC words first like "cat, dog, run" → then blends like "str-, spl-" → then multisyllabic). LLM decides when user is ready to move forward.
+- **Visual feedback** — big animated circle shows "listening" state, then shows the word with a checkmark (green) or X (red) overlay. No text walls.
+- **Phonetic hint on tap** — tap any word to hear Edge say it slowly (-30% rate), and see the IPA below it.
+- **Streak counter** — small gamification: "5 in a row! 🔥" motivates normies.
+
+### Intermediate / Advanced — my additions to your plan
+
+A few important UX refinements:
+
+- **Thinking mode off** — add `/no_think` in Ollama prompts for Qwen3.5 so you get faster responses without chain-of-thought noise. Critical for real-time feel.
+- **Edge's voice** — use `en-US-AriaNeural` (friendly, natural) for intermediate, `en-US-GuyNeural` (more formal) for advanced. Let user pick from a dropdown.
+- **Script pre-generation** — when user picks a topic, LLM generates the *entire* conversation arc (3–5 turns) upfront, not just one line at a time. This prevents awkward pauses while LLM thinks mid-conversation.
+- **Pronunciation diff engine** — use `difflib` on the user's STT output vs the expected script to find mismatched words. Mark red accurately even for partial matches (e.g. user said "tinking" vs "thinking").
+- **Slow playback button** — after Edge speaks, user can replay at -40% speed to catch tricky parts.
+
+---
+
+## Installation UX Suggestion
+
+**Windows (`start.bat`):**
+```bat
+@echo off
+:: Check Python, Ollama → install if missing
+:: pip install requirements (first run)
+:: ollama pull qwen3.5:0.8b (first run)
+:: uvicorn app:app --port 8000
+:: Start browser
+```
+
+**macOS (`start.sh`):**
+```bash
+#!/bin/bash
+# Same logic, uses brew for Ollama if not installed
+```
+
+First run will take ~5 min (model download, deps). After that, it's instant. Show a friendly progress terminal so normies don't panic.
+
+---
+
+## One Concern: 0.8B for Pronunciation Correction
+
+The 0.8B model is very small. It'll handle conversation fine, but **pronunciation correction feedback may be shallow** — e.g. "you said 'tinking', correct pronunciation is 'thinking'" without much explanation. I'd strongly suggest:
+
+1. Making 0.8B the **default** (fast, lightweight)
+2. Offering **2B as an option** in settings for richer correction explanations
+3. Hard-coding the pronunciation comparison logic in Python (difflib) rather than relying on the LLM for it — more reliable, zero latency
+
+---
+
+## Questions Before We BuildWaiting on your answers! Those three choices will determine how we structure the first build sprint. The overall concept is very buildable — this is essentially your CekAman architecture pattern but for English learning, and it'll run great on your M4 Pro.
+
+me:
+Q: What framework for the frontend?
+A: React + Vite (better component model, more work to bundle)
+
+Q: LLM model flexibility — should users be able to upgrade the model?
+A: Let users choose between 0.8B and 2B in settings
+
+Q: What do you want to build first?
+A: Full project structure + all 3 levels

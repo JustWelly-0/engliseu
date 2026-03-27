@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-container-lowest": "#0b0e14",
+              "surface-dim": "#10131a",
+              "on-error-container": "#ffdad6",
+              "inverse-on-surface": "#2e3037",
+              "secondary-container": "#2f3aa3",
+              "tertiary-fixed": "#ffdcc5",
+              "surface-container-highest": "#32353c",
+              "inverse-primary": "#494bd6",
+              "on-secondary": "#131e8c",
+              "surface-tint": "#c0c1ff",
+              "on-primary": "#1000a9",
+              "surface-bright": "#363940",
+              "on-surface-variant": "#c7c4d7",
+              "primary-container": "#8083ff",
+              "secondary-fixed-dim": "#bdc2ff",
+              "error": "#ffb4ab",
+              "on-background": "#e1e2eb",
+              "primary-fixed-dim": "#c0c1ff",
+              "on-error": "#690005",
+              "on-tertiary-fixed": "#301400",
+              "outline": "#908fa0",
+              "background": "#10131a",
+              "surface-container": "#1d2026",
+              "on-secondary-container": "#a8afff",
+              "secondary": "#bdc2ff",
+              "tertiary-fixed-dim": "#ffb783",
+              "inverse-surface": "#e1e2eb",
+              "secondary-fixed": "#e0e0ff",
+              "on-secondary-fixed": "#000767",
+              "primary": "#c0c1ff",
+              "on-secondary-fixed-variant": "#2f3aa3",
+              "surface-container-high": "#272a31",
+              "on-primary-fixed": "#07006c",
+              "error-container": "#93000a",
+              "on-primary-container": "#0d0096",
+              "primary-fixed": "#e1e0ff",
+              "on-surface": "#e1e2eb",
+              "surface-container-low": "#191c22",
+              "on-primary-fixed-variant": "#2f2ebe",
+              "on-tertiary-container": "#452000",
+              "outline-variant": "#464554",
+              "surface-variant": "#32353c",
+              "on-tertiary-fixed-variant": "#703700",
+              "surface": "#10131a",
+              "on-tertiary": "#4f2500",
+              "tertiary-container": "#d97721",
+              "tertiary": "#ffb783"
+            },
+            fontFamily: {
+              "headline": ["Inter"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .liquid-glass {
+            background: rgba(50, 53, 60, 0.4);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+        }
+        .spectrum-bar {
+            animation: pulse-height 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse-height {
+            0%, 100% { height: 12px; opacity: 0.5; }
+            50% { height: 48px; opacity: 1; }
+        }
+        .glow-effect {
+            box-shadow: 0 0 30px rgba(128, 131, 255, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen selection:bg-primary/30">
+<!-- TopAppBar Shell -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-8 h-20 bg-[#10131a]/80 backdrop-blur-xl">
+<div class="text-2xl font-black text-[#c0c1ff] tracking-[-0.02em] font-headline">Ebgliseu</div>
+<nav class="hidden md:flex items-center gap-10">
+<a class="text-[#464554] hover:text-[#c0c1ff] transition-colors text-sm font-medium tracking-wide" href="#">Learn</a>
+<a class="text-[#464554] hover:text-[#c0c1ff] transition-colors text-sm font-medium tracking-wide" href="#">Review</a>
+<a class="text-[#464554] hover:text-[#c0c1ff] transition-colors text-sm font-medium tracking-wide" href="#">Progress</a>
+<a class="text-[#c0c1ff] font-bold text-sm tracking-wide" href="#">Tutor</a>
+</nav>
+<div class="flex items-center gap-4 text-[#c0c1ff]">
+<button class="p-2 hover:bg-[#272a31] transition-colors rounded-full active:scale-95 duration-200">
+<span class="material-symbols-outlined">account_circle</span>
+</button>
+<button class="p-2 hover:bg-[#272a31] transition-colors rounded-full active:scale-95 duration-200">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</header>
+<main class="pt-28 pb-32 px-6 max-w-7xl mx-auto space-y-10">
+<!-- Hero Section: Edge AI Agent -->
+<section class="relative overflow-hidden rounded-xl bg-surface-container-low p-10 border border-outline-variant/15">
+<div class="absolute top-0 right-0 w-1/2 h-full opacity-20 pointer-events-none">
+<div class="w-full h-full bg-gradient-to-l from-primary-container/40 to-transparent blur-3xl"></div>
+</div>
+<div class="relative z-10 flex flex-col items-center text-center space-y-8">
+<div class="space-y-2">
+<span class="label-md text-primary uppercase tracking-[0.2em] font-semibold opacity-80">Active Session</span>
+<h1 class="text-4xl md:text-5xl font-black tracking-tight font-headline text-on-surface">Edge</h1>
+</div>
+<!-- Spectrum Visualizer -->
+<div class="flex items-end justify-center gap-1.5 h-16 w-full max-w-xs">
+<div class="spectrum-bar w-1.5 rounded-full bg-primary" style="animation-delay: 0.1s"></div>
+<div class="spectrum-bar w-1.5 rounded-full bg-secondary" style="animation-delay: 0.3s"></div>
+<div class="spectrum-bar w-1.5 rounded-full bg-primary-container" style="animation-delay: 0.2s"></div>
+<div class="spectrum-bar w-1.5 rounded-full bg-primary" style="animation-delay: 0.4s"></div>
+<div class="spectrum-bar w-1.5 rounded-full bg-secondary" style="animation-delay: 0.15s"></div>
+<div class="spectrum-bar w-1.5 rounded-full bg-primary-container" style="animation-delay: 0.35s"></div>
+<div class="spectrum-bar w-1.5 rounded-full bg-primary" style="animation-delay: 0.25s"></div>
+</div>
+<!-- Central Control -->
+<div class="flex flex-col items-center gap-6">
+<button class="group relative flex items-center justify-center w-24 h-24 rounded-full bg-primary-container glow-effect active:scale-90 transition-all duration-300">
+<span class="material-symbols-outlined text-on-primary-container text-4xl" style="font-variation-settings: 'FILL' 1;">mic</span>
+<div class="absolute -inset-4 border-2 border-primary-container/20 rounded-full animate-ping opacity-30"></div>
+</button>
+<p class="text-on-surface-variant font-medium text-lg">Tap to Talk</p>
+</div>
+<!-- Interaction Status -->
+<div class="pt-4 flex items-center gap-3">
+<div class="flex gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-bounce"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-bounce" style="animation-delay: 0.2s"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-bounce" style="animation-delay: 0.4s"></span>
+</div>
+<span class="text-sm font-label tracking-widest uppercase text-outline">Listening...</span>
+</div>
+</div>
+</section>
+<!-- Content Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+<!-- Left: Conversation Logs -->
+<div class="lg:col-span-5 h-[500px] flex flex-col rounded-lg liquid-glass border border-outline-variant/10">
+<div class="px-8 py-6 border-b border-outline-variant/10 flex justify-between items-center">
+<h3 class="font-headline font-bold text-lg">Conversation</h3>
+<span class="material-symbols-outlined text-outline">history</span>
+</div>
+<div class="flex-1 overflow-y-auto p-8 space-y-8 scrollbar-hide">
+<!-- Message: Edge -->
+<div class="flex flex-col items-start gap-3 max-w-[85%]">
+<div class="bg-surface-container-high px-5 py-4 rounded-tr-xl rounded-bl-xl rounded-br-xl">
+<p class="text-on-surface leading-relaxed">Your pronunciation of the word "phenomenon" is improving! Let's try to practice the sentence on the right.</p>
+</div>
+<span class="text-[10px] text-outline uppercase tracking-wider ml-1">Edge • 2m ago</span>
+</div>
+<!-- Message: User -->
+<div class="flex flex-col items-end gap-3 max-w-[85%] ml-auto">
+<div class="bg-primary-container/20 px-5 py-4 rounded-tl-xl rounded-bl-xl rounded-br-xl border border-primary-container/20">
+<p class="text-on-surface leading-relaxed">That sounds good. Can we focus on the vowels in "architecture" next?</p>
+</div>
+<span class="text-[10px] text-outline uppercase tracking-wider mr-1">You • 1m ago</span>
+</div>
+<!-- Message: Edge -->
+<div class="flex flex-col items-start gap-3 max-w-[85%]">
+<div class="bg-surface-container-high px-5 py-4 rounded-tr-xl rounded-bl-xl rounded-br-xl">
+<p class="text-on-surface leading-relaxed">Absolutely. Please read the script below and pay close attention to the second syllable.</p>
+</div>
+<span class="text-[10px] text-outline uppercase tracking-wider ml-1">Edge • Just now</span>
+</div>
+</div>
+</div>
+<!-- Right: Pronunciation & Script -->
+<div class="lg:col-span-7 flex flex-col gap-8">
+<!-- Main Script Card -->
+<div class="rounded-lg bg-surface-container p-10 flex-1 border border-outline-variant/15 flex flex-col justify-center">
+<div class="flex flex-wrap gap-x-12 gap-y-10 justify-center">
+<!-- Word Block -->
+<div class="flex flex-col items-center gap-3">
+<span class="text-4xl md:text-5xl font-headline font-bold text-on-surface">Modern</span>
+<span class="text-outline font-mono text-sm tracking-widest">/ˈmɑː.dɚn/</span>
+</div>
+<!-- Word Block (Mispronounced) -->
+<div class="flex flex-col items-center gap-3 group">
+<span class="text-4xl md:text-5xl font-headline font-bold text-error border-b-4 border-error/30 pb-1 px-2 rounded-sm bg-error/5">Architecture</span>
+<span class="text-error/70 font-mono text-sm tracking-widest">/ˈɑːr.kə.tek.tʃɚ/</span>
+</div>
+<!-- Word Block -->
+<div class="flex flex-col items-center gap-3">
+<span class="text-4xl md:text-5xl font-headline font-bold text-on-surface">Defines</span>
+<span class="text-outline font-mono text-sm tracking-widest">/dɪˈfaɪnz/</span>
+</div>
+<!-- Word Block -->
+<div class="flex flex-col items-center gap-3">
+<span class="text-4xl md:text-5xl font-headline font-bold text-on-surface">Cities</span>
+<span class="text-outline font-mono text-sm tracking-widest">/ˈsɪt.iz/</span>
+</div>
+</div>
+</div>
+<!-- Feedback & Tip -->
+<div class="rounded-lg bg-secondary-container/10 border border-secondary-container/20 p-8 flex items-start gap-6">
+<div class="w-12 h-12 rounded-full bg-secondary-container flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">lightbulb</span>
+</div>
+<div class="space-y-2">
+<h4 class="text-secondary font-bold font-headline">AI Feedback</h4>
+<p class="text-on-surface-variant leading-relaxed">In "Architecture", the 'ch' sounds like 'k' (/k/). Try making a sharper sound from the back of your throat. Use the 'Liquid Light' visualizer to match the frequency.</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar Shell -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-6 pb-8 pt-4 bg-[#10131a]/60 backdrop-blur-2xl border-t border-[#464554]/15 shadow-[0_-20px_40px_rgba(0,0,0,0.4)] rounded-t-[2rem]">
+<div class="flex flex-col items-center justify-center text-[#464554] px-6 py-2 hover:text-[#c0c1ff] transition-all">
+<span class="material-symbols-outlined">auto_stories</span>
+<span class="text-[10px] font-medium uppercase tracking-[0.05em] mt-1">Learn</span>
+</div>
+<div class="flex flex-col items-center justify-center text-[#464554] px-6 py-2 hover:text-[#c0c1ff] transition-all">
+<span class="material-symbols-outlined">history_edu</span>
+<span class="text-[10px] font-medium uppercase tracking-[0.05em] mt-1">Review</span>
+</div>
+<div class="flex flex-col items-center justify-center text-[#464554] px-6 py-2 hover:text-[#c0c1ff] transition-all">
+<span class="material-symbols-outlined">leaderboard</span>
+<span class="text-[10px] font-medium uppercase tracking-[0.05em] mt-1">Progress</span>
+</div>
+<div class="flex flex-col items-center justify-center bg-[#8083ff] text-[#10131a] rounded-[2rem] px-6 py-2 scale-110 transition-all shadow-lg">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">graphic_eq</span>
+<span class="text-[10px] font-medium uppercase tracking-[0.05em] mt-1">Tutor</span>
+</div>
+</nav>
+<!-- Decorative elements -->
+<div class="fixed top-0 left-0 w-full h-full pointer-events-none -z-10">
+<div class="absolute top-1/4 -left-20 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[120px]"></div>
+<div class="absolute bottom-0 right-0 w-[800px] h-[800px] bg-secondary-container/5 rounded-full blur-[150px]"></div>
+</div>
+</body></html>

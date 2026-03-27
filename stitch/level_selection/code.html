@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Ebgliseu - Welcome Screen</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-container-lowest": "#0b0e14",
+              "surface-dim": "#10131a",
+              "on-error-container": "#ffdad6",
+              "inverse-on-surface": "#2e3037",
+              "secondary-container": "#2f3aa3",
+              "tertiary-fixed": "#ffdcc5",
+              "surface-container-highest": "#32353c",
+              "inverse-primary": "#494bd6",
+              "on-secondary": "#131e8c",
+              "surface-tint": "#c0c1ff",
+              "on-primary": "#1000a9",
+              "surface-bright": "#363940",
+              "on-surface-variant": "#c7c4d7",
+              "primary-container": "#8083ff",
+              "secondary-fixed-dim": "#bdc2ff",
+              "error": "#ffb4ab",
+              "on-background": "#e1e2eb",
+              "primary-fixed-dim": "#c0c1ff",
+              "on-error": "#690005",
+              "on-tertiary-fixed": "#301400",
+              "outline": "#908fa0",
+              "background": "#10131a",
+              "surface-container": "#1d2026",
+              "on-secondary-container": "#a8afff",
+              "secondary": "#bdc2ff",
+              "tertiary-fixed-dim": "#ffb783",
+              "inverse-surface": "#e1e2eb",
+              "secondary-fixed": "#e0e0ff",
+              "on-secondary-fixed": "#000767",
+              "primary": "#c0c1ff",
+              "on-secondary-fixed-variant": "#2f3aa3",
+              "surface-container-high": "#272a31",
+              "on-primary-fixed": "#07006c",
+              "error-container": "#93000a",
+              "on-primary-container": "#0d0096",
+              "primary-fixed": "#e1e0ff",
+              "on-surface": "#e1e2eb",
+              "surface-container-low": "#191c22",
+              "on-primary-fixed-variant": "#2f2ebe",
+              "on-tertiary-container": "#452000",
+              "outline-variant": "#464554",
+              "surface-variant": "#32353c",
+              "on-tertiary-fixed-variant": "#703700",
+              "surface": "#10131a",
+              "on-tertiary": "#4f2500",
+              "tertiary-container": "#d97721",
+              "tertiary": "#ffb783"
+            },
+            fontFamily: {
+              "headline": ["Inter"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .liquid-glass {
+            background: linear-gradient(135deg, rgba(39, 42, 49, 0.4) 0%, rgba(16, 19, 26, 0.6) 100%);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+        }
+        .glow-aura {
+            filter: drop-shadow(0 0 15px rgba(192, 193, 255, 0.3));
+        }
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1.5rem;
+        }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-surface selection:bg-primary/30 min-h-screen">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-8 h-20 bg-[#10131a]/80 backdrop-blur-xl">
+<div class="flex items-center gap-2">
+<span class="text-2xl font-black text-[#c0c1ff] tracking-[-0.02em] glow-aura font-['Inter']">Ebgliseu</span>
+</div>
+<nav class="hidden md:flex gap-8 items-center">
+<a class="text-[#c0c1ff] font-bold text-sm tracking-tight hover:bg-[#272a31] transition-colors px-4 py-2 rounded-full" href="#">Home</a>
+<a class="text-[#464554] font-medium text-sm tracking-tight hover:bg-[#272a31] transition-colors px-4 py-2 rounded-full" href="#">Explore</a>
+<a class="text-[#464554] font-medium text-sm tracking-tight hover:bg-[#272a31] transition-colors px-4 py-2 rounded-full" href="#">Resources</a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-[#c0c1ff] hover:bg-[#272a31] p-2 rounded-full transition-colors" data-icon="account_circle">account_circle</button>
+<button class="material-symbols-outlined text-[#c0c1ff] hover:bg-[#272a31] p-2 rounded-full transition-colors" data-icon="settings">settings</button>
+</div>
+</header>
+<main class="relative pt-32 pb-40 px-6 max-w-7xl mx-auto min-h-screen flex items-center justify-center">
+<!-- Background Decorative Elements -->
+<div class="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 blur-[120px] rounded-full pointer-events-none"></div>
+<div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-secondary-container/20 blur-[120px] rounded-full pointer-events-none"></div>
+<!-- Central Welcome Glass Card -->
+<div class="w-full liquid-glass rounded-lg p-8 md:p-16 border border-outline-variant/15 shadow-[0_20px_40px_rgba(0,0,0,0.4)] relative overflow-hidden">
+<!-- Header Section -->
+<div class="text-center mb-16 relative z-10">
+<div class="inline-block px-4 py-1.5 rounded-full bg-secondary-container/20 border border-secondary-container/30 mb-6">
+<span class="text-[0.75rem] font-bold uppercase tracking-[0.1em] text-secondary">Onboarding Experience</span>
+</div>
+<h1 class="text-4xl md:text-6xl font-headline font-bold text-on-surface tracking-[-0.03em] mb-4">
+                    Choose Your <span class="text-primary italic">English Journey</span>
+</h1>
+<p class="text-on-surface-variant max-w-xl mx-auto text-lg leading-relaxed">
+                    Personalized paths designed to take your communication skills from foundation to professional mastery.
+                </p>
+</div>
+<!-- Level Selection Cards: Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10">
+<!-- Beginner Card -->
+<button class="group flex flex-col text-left p-8 rounded-xl bg-surface-container-low/40 border border-outline-variant/10 hover:border-primary/40 hover:bg-surface-container-high/60 transition-all duration-500 scale-100 active:scale-95">
+<div class="w-16 h-16 rounded-full bg-surface-container-high flex items-center justify-center mb-8 group-hover:bg-primary/20 transition-colors">
+<span class="material-symbols-outlined text-3xl text-primary" data-icon="potted_plant">potted_plant</span>
+</div>
+<div class="mb-4">
+<span class="text-[0.65rem] font-bold uppercase tracking-[0.15em] text-primary/70">Level 01</span>
+<h3 class="text-2xl font-headline font-bold text-on-surface mt-1">Beginner</h3>
+</div>
+<p class="text-on-surface-variant text-base leading-relaxed mb-8 flex-grow">
+                        Build Your Foundation. Master words and sentences one by one.
+                    </p>
+<div class="flex items-center text-primary font-bold gap-2 group-hover:translate-x-2 transition-transform">
+<span>Start Learning</span>
+<span class="material-symbols-outlined text-sm">arrow_forward</span>
+</div>
+</button>
+<!-- Intermediate Card -->
+<button class="group flex flex-col text-left p-8 rounded-xl bg-surface-container-low/40 border border-outline-variant/10 hover:border-secondary/40 hover:bg-surface-container-high/60 transition-all duration-500 scale-100 active:scale-95 relative overflow-hidden">
+<!-- Featured Badge -->
+<div class="absolute top-0 right-0 px-4 py-1 bg-secondary text-on-secondary text-[10px] font-black uppercase tracking-widest rounded-bl-lg">Recommended</div>
+<div class="w-16 h-16 rounded-full bg-surface-container-high flex items-center justify-center mb-8 group-hover:bg-secondary/20 transition-colors">
+<span class="material-symbols-outlined text-3xl text-secondary" data-icon="chat_bubble">chat_bubble</span>
+</div>
+<div class="mb-4">
+<span class="text-[0.65rem] font-bold uppercase tracking-[0.15em] text-secondary/70">Level 02</span>
+<h3 class="text-2xl font-headline font-bold text-on-surface mt-1">Intermediate</h3>
+</div>
+<p class="text-on-surface-variant text-base leading-relaxed mb-8 flex-grow">
+                        Start Conversing. Talk about daily life with Edge, our AI tutor.
+                    </p>
+<div class="flex items-center text-secondary font-bold gap-2 group-hover:translate-x-2 transition-transform">
+<span>Continue Growth</span>
+<span class="material-symbols-outlined text-sm">arrow_forward</span>
+</div>
+</button>
+<!-- Advanced Card -->
+<button class="group flex flex-col text-left p-8 rounded-xl bg-surface-container-low/40 border border-outline-variant/10 hover:border-tertiary/40 hover:bg-surface-container-high/60 transition-all duration-500 scale-100 active:scale-95">
+<div class="w-16 h-16 rounded-full bg-surface-container-high flex items-center justify-center mb-8 group-hover:bg-tertiary/20 transition-colors">
+<span class="material-symbols-outlined text-3xl text-tertiary" data-icon="bolt">bolt</span>
+</div>
+<div class="mb-4">
+<span class="text-[0.65rem] font-bold uppercase tracking-[0.15em] text-tertiary/70">Level 03</span>
+<h3 class="text-2xl font-headline font-bold text-on-surface mt-1">Advanced</h3>
+</div>
+<p class="text-on-surface-variant text-base leading-relaxed mb-8 flex-grow">
+                        Master the Language. Deep dives into complex topics and literature.
+                    </p>
+<div class="flex items-center text-tertiary font-bold gap-2 group-hover:translate-x-2 transition-transform">
+<span>Refine Mastery</span>
+<span class="material-symbols-outlined text-sm">arrow_forward</span>
+</div>
+</button>
+</div>
+<!-- Footer AI Section -->
+<div class="mt-16 pt-12 border-t border-outline-variant/10 flex flex-col md:flex-row items-center justify-between gap-8 relative z-10">
+<div class="flex items-center gap-6">
+<div class="w-12 h-12 rounded-full overflow-hidden bg-primary-container relative">
+<img alt="AI Mentor" class="w-full h-full object-cover" data-alt="close-up portrait of a friendly digital human face with soft holographic skin and warm glowing eyes in a futuristic UI style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBKH5IWJAtvyd8i0xxo3PnguMJDZlK8MDMShZ6vUHAgtPL5qpLDbO9MRC9mwoSt16aBCq6m0FybQsQ58HQcRxjqqCtXna_Od15YXEgwTJq7FCKewTGiczowRih_GJpOVTNZHbTgsRIXrIDN2dlpHKkvZh-Du4EGO4uCmx7rYpZgktVisa8n4vB4nyV8u2LzWIKoj0jQWnvzGpAONBwSiMsv40sGbHy4wcbRUxF-qcaog91h5hrRL6zTRJT19uC9QlFC0gHgiktgbf4"/>
+<div class="absolute inset-0 border-2 border-primary/40 rounded-full animate-pulse"></div>
+</div>
+<div>
+<p class="text-sm font-label text-on-surface uppercase tracking-[0.05em] font-bold">Unsure where to start?</p>
+<p class="text-on-surface-variant text-sm">Our AI can analyze your level in 3 minutes.</p>
+</div>
+</div>
+<button class="px-8 py-3 rounded-full bg-secondary-container text-on-secondary-container font-bold hover:brightness-110 transition-all active:scale-95 shadow-lg shadow-secondary-container/20">
+                    Take Placement Test
+                </button>
+</div>
+</div>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-6 pb-8 pt-4 bg-[#10131a]/60 backdrop-blur-2xl border-t border-[#464554]/15 shadow-[0_-20px_40px_rgba(0,0,0,0.4)] rounded-t-[2rem]">
+<div class="flex flex-col items-center justify-center bg-[#8083ff] text-[#10131a] rounded-[2rem] px-6 py-2 scale-110 transition-all">
+<span class="material-symbols-outlined" data-icon="auto_stories">auto_stories</span>
+<span class="text-[10px] font-medium uppercase tracking-[0.05em] mt-1">Learn</span>
+</div>
+<div class="flex flex-col items-center justify-center text-[#464554] px-6 py-2 hover:text-[#c0c1ff]">
+<span class="material-symbols-outlined" data-icon="history_edu">history_edu</span>
+<span class="text-[10px] font-medium uppercase tracking-[0.05em] mt-1">Review</span>
+</div>
+<div class="flex flex-col items-center justify-center text-[#464554] px-6 py-2 hover:text-[#c0c1ff]">
+<span class="material-symbols-outlined" data-icon="leaderboard">leaderboard</span>
+<span class="text-[10px] font-medium uppercase tracking-[0.05em] mt-1">Progress</span>
+</div>
+<div class="flex flex-col items-center justify-center text-[#464554] px-6 py-2 hover:text-[#c0c1ff]">
+<span class="material-symbols-outlined" data-icon="graphic_eq">graphic_eq</span>
+<span class="text-[10px] font-medium uppercase tracking-[0.05em] mt-1">Tutor</span>
+</div>
+</nav>
+</body></html>
