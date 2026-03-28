@@ -6,9 +6,8 @@ import { getVoices, checkHealth } from '../services/api';
 
 export default function Settings() {
   const navigate = useNavigate();
-  const [model, setModel] = useState(() => localStorage.getItem('ebgliseu-model') || 'qwen3.5:0.8b');
-  const [voice, setVoice] = useState(() => localStorage.getItem('ebgliseu-voice') || 'en-US-AriaNeural');
-  const [convMode, setConvMode] = useState(() => localStorage.getItem('ebgliseu-conv-mode') || 'one-shot');
+  const [model, setModel] = useState(() => localStorage.getItem('engliseu-model') || 'qwen3.5:0.8b');
+  const [voice, setVoice] = useState(() => localStorage.getItem('engliseu-voice') || 'en-US-AriaNeural');
   const [voices, setVoices] = useState([]);
   const [health, setHealth] = useState(null);
 
@@ -17,9 +16,8 @@ export default function Settings() {
     checkHealth().then(setHealth).catch(() => setHealth({ status: 'error', ollama: 'disconnected' }));
   }, []);
 
-  useEffect(() => { localStorage.setItem('ebgliseu-model', model); }, [model]);
-  useEffect(() => { localStorage.setItem('ebgliseu-voice', voice); }, [voice]);
-  useEffect(() => { localStorage.setItem('ebgliseu-conv-mode', convMode); }, [convMode]);
+  useEffect(() => { localStorage.setItem('engliseu-model', model); }, [model]);
+  useEffect(() => { localStorage.setItem('engliseu-voice', voice); }, [voice]);
 
   return (
     <>
@@ -102,35 +100,6 @@ export default function Settings() {
               </div>
             </GlassCard>
 
-            {/* Conversation Mode */}
-            <GlassCard>
-              <h3 className="section-title" style={{ marginBottom: '0.375rem' }}>
-                <span className="material-symbols-outlined" style={{ fontSize: '1.125rem', verticalAlign: 'middle', marginRight: '0.375rem', color: 'var(--primary)' }}>forum</span>
-                Conversation Mode
-              </h3>
-              <p style={{ fontSize: '0.75rem', color: 'var(--on-surface-variant)', marginBottom: '0.75rem' }}>
-                Choose how conversations work in Intermediate &amp; Advanced levels.
-              </p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                {[
-                  { id: 'one-shot', label: 'Script Mode', sub: 'Pre-generated conversation \u2022 Follow step by step', icon: 'description' },
-                  { id: 'real-time', label: 'Real-time Mode', sub: 'Dynamic responses \u2022 Free-form conversation', icon: 'bolt' },
-                ].map((m) => (
-                  <button
-                    key={m.id}
-                    className={`btn ${convMode === m.id ? 'btn-primary' : 'btn-secondary'}`}
-                    onClick={() => setConvMode(m.id)}
-                    style={{ justifyContent: 'flex-start', padding: '0.75rem 1rem', gap: '0.75rem', textAlign: 'left' }}
-                  >
-                    <span className="material-symbols-outlined" style={{ fontSize: '1.125rem', flexShrink: 0 }}>{m.icon}</span>
-                    <div>
-                      <p style={{ fontSize: '0.875rem', fontWeight: 600 }}>{m.label}</p>
-                      <p style={{ fontSize: '0.6875rem', opacity: 0.7, marginTop: '0.125rem' }}>{m.sub}</p>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </GlassCard>
           </div>
 
           {/* ── RIGHT COLUMN ── */}

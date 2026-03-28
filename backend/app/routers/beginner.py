@@ -1,4 +1,5 @@
 import logging
+import random
 import time
 from fastapi import APIRouter
 from app.services import llm_service
@@ -11,19 +12,31 @@ router = APIRouter(prefix="/api/beginner", tags=["beginner"])
 
 @router.post("/generate-exercise")
 async def generate_exercise(model: str | None = None, thinking: bool = False):
-    """Generate a new beginner exercise (sentence + IPA words)."""
-    logger.info("[Beginner] Generating exercise: model=%s thinking=%s", model, thinking)
+    """Generate a beginner exercise -- a short story with 3-7 sentences and IPA words."""
+    sentence_count = random.randint(3, 7)
+    logger.info("[Beginner] Generating story exercise: model=%s thinking=%s sentences=%d", model, thinking, sentence_count)
     t0 = time.time()
+    system = BEGINNER_SYSTEM.format(sentence_count=sentence_count)
     raw = await llm_service.generate(
-        prompt="Generate a new simple sentence for a beginner English learner to practice pronunciation. Use everyday words.",
-        system=BEGINNER_SYSTEM,
+        prompt=f"Generate a short {sentence_count}-sentence story for a beginner English learner to practice pronunciation. Use simple everyday words. The sentences should connect to form a coherent mini-story.",
+        system=system,
         model=model,
         thinking=thinking,
         json_mode=True,
     )
-    data = parse_json(raw, {"sentence": raw, "words": [], "encouragement": ""})
+    data = parse_json(raw, {"story_title": "Practice", "sentences": []})
+    # Backward compat: if old single-sentence format, wrap into story
+    if "sentence" in data and "sentences" not in data:
+        data = {
+            "story_title": "Practice",
+            "sentences": [{"sentence": data["sentence"], "words": data.get("words", [])}],
+        }
+    # Ensure we have at least one sentence
+    if not data.get("sentences"):
+        data["sentences"] = [{"sentence": raw.strip()[:100], "words": []}]
     elapsed = round((time.time() - t0) * 1000)
-    logger.info("[Beginner] Exercise generated in %dms: '%s' (%d words)", elapsed, data.get("sentence", "")[:60], len(data.get("words", [])))
+    sent_count = len(data.get("sentences", []))
+    logger.info("[Beginner] Story generated in %dms: '%s' (%d sentences)", elapsed, data.get("story_title", "")[:40], sent_count)
     return data
 
 

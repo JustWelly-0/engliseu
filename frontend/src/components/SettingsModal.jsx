@@ -4,13 +4,11 @@ import { useNavigate } from 'react-router-dom';
 export default function SettingsModal({ open, onClose }) {
   const navigate = useNavigate();
   const backdropRef = useRef(null);
-  const [model, setModel] = useState(() => localStorage.getItem('ebgliseu-model') || 'qwen3.5:0.8b');
-  const [voice, setVoice] = useState(() => localStorage.getItem('ebgliseu-voice') || 'en-US-AriaNeural');
-  const [convMode, setConvMode] = useState(() => localStorage.getItem('ebgliseu-conv-mode') || 'one-shot');
+  const [model, setModel] = useState(() => localStorage.getItem('engliseu-model') || 'qwen3.5:0.8b');
+  const [voice, setVoice] = useState(() => localStorage.getItem('engliseu-voice') || 'en-US-AriaNeural');
 
-  useEffect(() => { localStorage.setItem('ebgliseu-model', model); }, [model]);
-  useEffect(() => { localStorage.setItem('ebgliseu-voice', voice); }, [voice]);
-  useEffect(() => { localStorage.setItem('ebgliseu-conv-mode', convMode); }, [convMode]);
+  useEffect(() => { localStorage.setItem('engliseu-model', model); }, [model]);
+  useEffect(() => { localStorage.setItem('engliseu-voice', voice); }, [voice]);
 
   useEffect(() => {
     if (!open) return;
@@ -53,32 +51,6 @@ export default function SettingsModal({ open, onClose }) {
               </button>
             ))}
           </div>
-        </div>
-
-        {/* Conversation Mode */}
-        <div style={{ marginBottom: '1.25rem' }}>
-          <p className="section-label" style={{ marginBottom: '0.5rem' }}>Conversation Mode</p>
-          <div style={{ display: 'flex', gap: '0.5rem' }}>
-            {[
-              { id: 'one-shot', label: 'Script', icon: 'description' },
-              { id: 'real-time', label: 'Real-time', icon: 'bolt' },
-            ].map((m) => (
-              <button
-                key={m.id}
-                className={`btn ${convMode === m.id ? 'btn-primary' : 'btn-secondary'}`}
-                onClick={() => setConvMode(m.id)}
-                style={{ flex: 1, fontSize: '0.8125rem', padding: '0.625rem', gap: '0.375rem' }}
-              >
-                <span className="material-symbols-outlined" style={{ fontSize: '1rem' }}>{m.icon}</span>
-                {m.label}
-              </button>
-            ))}
-          </div>
-          <p style={{ fontSize: '0.6875rem', color: 'var(--outline)', marginTop: '0.375rem' }}>
-            {convMode === 'one-shot'
-              ? 'Pre-generated script — follow the conversation step by step'
-              : 'Dynamic responses — free-form conversation with Edge'}
-          </p>
         </div>
 
         {/* Voice */}

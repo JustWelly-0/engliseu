@@ -25,6 +25,9 @@ def clean_json(raw: str) -> str:
     text = re.sub(r"```(?:json)?", "", text)
     text = text.replace("```", "")
     text = text.strip()
+    # Fix double-brace wrapping: {{...}} → {...}
+    while text.startswith('{{') and text.endswith('}}'):
+        text = text[1:-1]
     # Extract the first complete JSON object or array from anywhere in the text.
     # This handles cases where the model adds prose before/after the JSON.
     m = re.search(r'(\{.*\}|\[.*\])', text, flags=re.DOTALL)
@@ -33,10 +36,97 @@ def clean_json(raw: str) -> str:
     return text.strip()
 
 
+_IPA_CHARS = 'ˈˌːɪɛæɒʊəʌɑɔɜðθʃʒŋ'
+
+# Regex to match most emoji ranges
+_EMOJI_RE = re.compile(
+    '['
+    '\U0001F600-\U0001F64F'  # emoticons
+    '\U0001F300-\U0001F5FF'  # symbols & pictographs
+    '\U0001F680-\U0001F6FF'  # transport & map
+    '\U0001F1E0-\U0001F1FF'  # flags
+    '\U00002702-\U000027B0'  # dingbats
+    '\U000024C2-\U0001F251'  # enclosed chars
+    '\U0001F900-\U0001F9FF'  # supplemental symbols
+    '\U0001FA00-\U0001FA6F'  # chess symbols
+    '\U0001FA70-\U0001FAFF'  # symbols extended-A
+    '\U00002600-\U000026FF'  # misc symbols
+    ']+',
+    flags=re.UNICODE,
+)
+
+
+def _extract_text_from_json(text: str) -> str:
+    """If *text* looks like a raw JSON object, try to extract the 'text' field."""
+    stripped = text.strip()
+    # Fix double-braces before checking
+    while stripped.startswith('{{') and stripped.endswith('}}'):
+        stripped = stripped[1:-1]
+    # Also handle trailing extra brace: {...} }
+    if stripped.endswith('} }'):
+        stripped = stripped[:-2]
+    if stripped.startswith('{') and stripped.endswith('}'):
+        try:
+            parsed = json.loads(stripped)
+            if isinstance(parsed, dict) and 'text' in parsed:
+                return parsed['text']
+        except (json.JSONDecodeError, ValueError):
+            # Try with clean_json which is more aggressive
+            try:
+                parsed = json.loads(clean_json(stripped))
+                if isinstance(parsed, dict) and 'text' in parsed:
+                    return parsed['text']
+            except (json.JSONDecodeError, ValueError):
+                pass
+    return text
+
+
+def clean_display_text(text: str) -> str:
+    """Strip inline IPA, pronunciation artifacts, emojis, and leaked JSON from text meant for display/TTS."""
+    # If the text itself is a JSON blob, extract the "text" field
+    text = _extract_text_from_json(text)
+    # Remove emojis
+    text = _EMOJI_RE.sub('', text)
+    # Remove (IPA) blocks like (ˌkɛl dʒɜː)
+    text = re.sub(r'\s*\([^)]*[' + _IPA_CHARS + r'][^)]*\)', '', text)
+    # Remove /IPA/ blocks like /ɪɡˈzæmpəl/
+    text = re.sub(r'\s*/[^/\n]*[' + _IPA_CHARS + r'][^/\n]*/', '', text)
+    # Remove leaked "words:" arrays (e.g. \nwords: ["weather", "warm"])
+    text = re.sub(r'\s*\bwords\s*:\s*\[.*?\]', '', text, flags=re.DOTALL)
+    # Remove "Key vocabulary:" / "Vocabulary:" / "Pronunciation:" blocks with IPA at end of text
+    text = re.sub(r'\n*\s*(?:Key\s+)?[Vv]ocabulary\s*:.*', '', text, flags=re.DOTALL)
+    text = re.sub(r'\n*\s*[Pp]ronunciation\s*(?:guide|notes?)?\s*:.*', '', text, flags=re.DOTALL)
+    # Remove standalone IPA lines like "- restricted: ɪɡˈzæmpəl"
+    text = re.sub(r'\n\s*-\s*\w+\s*:\s*[' + _IPA_CHARS + r'][\w' + _IPA_CHARS + r']*', '', text)
+    # Clean leftover artifacts
+    text = re.sub(r'\s*,\s*,', ',', text)
+    text = re.sub(r'\s{2,}', ' ', text)
+    text = re.sub(r'\s+([.,!?])', r'\1', text)
+    return text.strip()
+
+
 def parse_json(raw: str, fallback: dict) -> dict:
-    """Clean *raw* LLM output and parse as JSON; return *fallback* on failure."""
+    """Clean *raw* LLM output and parse as JSON; return *fallback* on failure.
+
+    If the parsed result is a list, merge text fields from all items into a
+    single dict matching the fallback shape (handles LLMs that return arrays).
+    """
     try:
-        return json.loads(clean_json(raw))
+        result = json.loads(clean_json(raw))
+        if isinstance(result, list):
+            # Merge array items into a single response
+            merged_text = " ".join(
+                item.get("text", "") for item in result if isinstance(item, dict) and item.get("text")
+            )
+            merged_words = []
+            for item in result:
+                if isinstance(item, dict):
+                    merged_words.extend(item.get("words", []))
+            merged = {**fallback, "text": merged_text}
+            if merged_words:
+                merged["words"] = merged_words
+            return merged
+        return result
     except (json.JSONDecodeError, ValueError):
         return fallback
 

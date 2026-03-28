@@ -1,6 +1,18 @@
 # Changelog
 
-All notable changes to Ebgliseu are documented here.
+All notable changes to Engliseu are documented here.
+
+---
+
+## [0.4.0] — 2026-03-28
+
+### Fixed
+- **JSON / raw text no longer shown in UI** — `clean_display_text()` in `llm_service.py` now strips "Key vocabulary:", "Vocabulary:", "Pronunciation:" blocks with embedded IPA, standalone `- word: /ipa/` lines, parenthetical `(...)` IPA, and slash-delimited `/.../` IPA from LLM output. Double-brace `{{…}}` wrapping is unwrapped before parsing.
+- **TTS safety net** — `/api/audio/synthesize` and `/api/audio/synthesize-slow` endpoints now run `clean_display_text()` on the input before passing it to edge-tts, so raw JSON can never be spoken even if it slips past the conversation layer.
+- **Conversation empty-state centred** — "Select a topic to see the script" placeholder and icon are now vertically and horizontally centred inside the card in both one-shot and real-time modes.
+- **Beginner loading modal** — exercise generation now shows as a full-screen overlay instead of re-routing; duplicate story card removed; spacing between Slow / Listen / New Story buttons increased.
+- **Navbar transparent** — `.header-bar` background, border, and border-radius removed; navbar is now fully transparent against the page background.
+- **Homepage width consistency** — removed the `glass-card-hero` wrapper so the home page content width matches the navbar and all inner pages.
 
 ---
 
@@ -18,7 +30,7 @@ All notable changes to Ebgliseu are documented here.
 - **One-page fixed layout** — Conversation and Listening pages now use `height: 100vh; overflow: hidden` with an internal flex column. The Edge/Speaker card is fixed height at the top; content cards fill the remaining height with internal scroll. Users never need to scroll the page itself.
 - **Listening page redesigned** to match Conversation page structure: compact Speaker card at top with topic drawer overlay, 2-column grid below (Your Answer | Result), inline AI Feedback bar, `⚡ Xms` generation timing badge.
 - **Script & Pronunciation card** — full sentence always shown as a quote first; word-by-word IPA breakdown displayed below in a compact inline flow instead of large isolated word tiles.
-- **Navbar titles** — all inner pages (Beginner, Intermediate, Advanced, Listening, Settings) now display the page name and subtitle directly in the fixed header bar, replacing the "Ebgliseu" logo + mode-dot pattern. Duplicate `<h1>` titles removed from `<main>` content.
+- **Navbar titles** — all inner pages (Beginner, Intermediate, Advanced, Listening, Settings) now display the page name and subtitle directly in the fixed header bar, replacing the "Engliseu" logo + mode-dot pattern. Duplicate `<h1>` titles removed from `<main>` content.
 - **`INTERMEDIATE_SYSTEM` / `ADVANCED_SYSTEM` prompts** — removed the "generate both sides of the conversation" instruction; prompts now describe Edge as a single conversational agent responding naturally, compatible with per-turn generation.
 - **`conversation.py` router** — `generate_response` endpoint is now the primary path for Conversation pages; `generate_script` remains available but is no longer called by the frontend.
 - **Listening result card** — score circle shrunk to 4 rem and placed inline with the feedback text; Transcript toggle and New Exercise button are grouped as action buttons inside the result card.

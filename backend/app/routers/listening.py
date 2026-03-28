@@ -2,7 +2,7 @@ import logging
 import time
 from fastapi import APIRouter
 from app.services import llm_service
-from app.services.llm_service import parse_json
+from app.services.llm_service import parse_json, clean_display_text
 from app.utils.prompts import (
     LISTENING_SYSTEM,
     LISTENING_EVALUATE,
@@ -39,11 +39,15 @@ async def generate_listening_exercise(
     )
     data = parse_json(raw, {
         "topic": topic_text,
-        "passage": raw,
+        "passage": "",
         "key_points": [],
         "difficulty": difficulty,
         "questions": [],
     })
+    # Ensure passage is clean text, not raw JSON
+    if not data.get("passage") or data["passage"] == raw:
+        data["passage"] = clean_display_text(data.get("passage", "")) or topic_text
+    data["passage"] = clean_display_text(data["passage"])
 
     elapsed = round((time.time() - t0) * 1000)
     passage_len = len(data.get("passage", ""))

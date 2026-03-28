@@ -2,12 +2,12 @@ import { useState, useEffect } from 'react';
 
 export default function ThemeToggle() {
   const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('ebgliseu-theme') || 'dark';
+    return localStorage.getItem('engliseu-theme') || 'dark';
   });
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('ebgliseu-theme', theme);
+    localStorage.setItem('engliseu-theme', theme);
   }, [theme]);
 
   return (

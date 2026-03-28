@@ -3,6 +3,7 @@ import time
 from fastapi import APIRouter, UploadFile, File
 from fastapi.responses import FileResponse
 from app.services import stt_service, tts_service
+from app.services.llm_service import clean_display_text
 from app.utils.pronunciation import compare_transcription, calculate_accuracy
 
 logger = logging.getLogger(__name__)
@@ -24,6 +25,7 @@ async def transcribe_audio(file: UploadFile = File(...)):
 @router.post("/synthesize")
 async def synthesize_speech(text: str, voice: str | None = None, rate: str | None = None):
     """Generate TTS audio and return the file."""
+    text = clean_display_text(text)
     logger.info("[Audio] Synthesizing TTS: %d chars, voice=%s rate=%s", len(text), voice, rate)
     t0 = time.time()
     audio_path = await tts_service.synthesize(text, voice=voice, rate=rate)
@@ -39,6 +41,7 @@ async def synthesize_speech(text: str, voice: str | None = None, rate: str | Non
 @router.post("/synthesize-slow")
 async def synthesize_slow(text: str, voice: str | None = None):
     """Generate slow TTS audio for practice."""
+    text = clean_display_text(text)
     logger.info("[Audio] Synthesizing slow TTS: %d chars, voice=%s", len(text), voice)
     t0 = time.time()
     audio_path = await tts_service.synthesize_slow(text, voice=voice)

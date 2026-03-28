@@ -1,6 +1,6 @@
 #!/bin/bash
 # =============================================================
-#  Ebgliseu - Dev Start Script (macOS / Linux)
+#  Engliseu - Dev Start Script (macOS / Linux)
 #  Runs backend with hot-reload (port 8000) AND
 #  Vite dev server (port 5173) in parallel.
 #  Opens the browser once both are confirmed ready.
@@ -31,7 +31,7 @@ die()    { echo -e "\n  ${RED}[ERR] $*${RESET}\n"; exit 1; }
 # Banner
 echo -e "${MAGENTA}${BOLD}"
 echo "  +------------------------------------------+"
-echo "  |         Ebgliseu  --  Dev Mode            |"
+echo "  |         Engliseu  --  Dev Mode            |"
 echo "  |   English Speaking Practice Platform     |"
 echo "  +------------------------------------------+"
 echo -e "${RESET}"

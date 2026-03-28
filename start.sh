@@ -1,6 +1,6 @@
 #!/bin/bash
 # =============================================================
-#  Ebgliseu - Production Start Script (macOS / Linux)
+#  Engliseu - Production Start Script (macOS / Linux)
 #  Builds the frontend, starts the FastAPI server,
 #  and opens the browser once the server is confirmed ready.
 # =============================================================
@@ -27,7 +27,7 @@ die()  { echo -e "\n  ${RED}[ERR] $*${RESET}\n"; exit 1; }
 # Banner
 echo -e "${CYAN}${BOLD}"
 echo "  +------------------------------------------+"
-echo "  |        Ebgliseu  --  Production           |"
+echo "  |        Engliseu  --  Production           |"
 echo "  |   English Speaking Practice Platform     |"
 echo "  +------------------------------------------+"
 echo -e "${RESET}"
@@ -164,7 +164,7 @@ DU_OUT="$(du -sh "$FRONTEND_DIR/dist" 2>/dev/null | cut -f1)"
 info "Build size: $DU_OUT"
 
 # -----------------------------------------------------------
-step "[8/9] Starting Ebgliseu backend server"
+step "[8/9] Starting Engliseu backend server"
 # -----------------------------------------------------------
 
 info "URL  : $URL"
@@ -204,7 +204,7 @@ else
 fi
 
 echo ""
-echo -e "  ${GREEN}${BOLD}[RUNNING] Ebgliseu is live at $URL${RESET}"
+echo -e "  ${GREEN}${BOLD}[RUNNING] Engliseu is live at $URL${RESET}"
 echo -e "  ${DIM}Press Ctrl+C to stop the server${RESET}"
 echo ""
 

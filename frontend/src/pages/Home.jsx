@@ -57,7 +57,7 @@ export default function Home() {
 
       {/* Header */}
       <header className="header-bar">
-        <span className="header-logo">Ebgliseu</span>
+        <span className="header-logo">Engliseu</span>
         <nav className="header-actions">
           <button className="btn-icon" onClick={() => setSettingsOpen(true)}>
             <span className="material-symbols-outlined">settings</span>
@@ -69,10 +69,10 @@ export default function Home() {
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
 
       {/* Main */}
-      <main style={{ padding: '5.5rem 1.5rem 1rem', maxWidth: '80rem', margin: '0 auto', height: '100vh', height: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-        <div className="glass-card-hero" style={{ width: '100%' }}>
+      <main className="app-layout-full" style={{ height: 'auto', minHeight: '100vh', overflow: 'visible' }}>
+        <div style={{ width: '100%', position: 'relative' }}>
           {/* Header section */}
-          <div style={{ textAlign: 'center', marginBottom: '2rem', position: 'relative', zIndex: 10 }}>
+          <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
             <div className="badge" style={{ marginBottom: '1rem' }}>Welcome</div>
             <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 3rem)', fontWeight: 700, letterSpacing: '-0.03em', marginBottom: '0.5rem' }}>
               Choose Your <em style={{ color: 'var(--primary)', fontStyle: 'italic' }}>English Journey</em>
@@ -83,7 +83,7 @@ export default function Home() {
           </div>
 
           {/* Level cards grid */}
-          <div className="level-grid" style={{ position: 'relative', zIndex: 10 }}>
+          <div className="level-grid">
             {levels.map((level) => (
               <button
                 key={level.id}
@@ -120,8 +120,6 @@ export default function Home() {
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '1rem',
-            position: 'relative',
-            zIndex: 10,
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
               <div style={{

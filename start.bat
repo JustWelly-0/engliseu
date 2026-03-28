@@ -1,15 +1,15 @@
 @echo off
 setlocal EnableDelayedExpansion
 :: =============================================================
-::  Ebgliseu -- Production Start Script (Windows)
+::  Engliseu -- Production Start Script (Windows)
 ::  Builds the frontend, starts the FastAPI server,
 ::  and opens the browser once the server is confirmed ready.
 :: =============================================================
-title Ebgliseu -- Production
+title Engliseu -- Production
 
 echo.
 echo  +------------------------------------------+
-echo  ^|        Ebgliseu  --  Production           ^|
+echo  ^|        Engliseu  --  Production           ^|
 echo  ^|   English Speaking Practice Platform     ^|
 echo  +------------------------------------------+
 echo.
@@ -159,7 +159,7 @@ echo [OK]  Frontend built successfully ^(output: frontend\dist\^)
 
 :: =============================================================
 echo.
-echo [8/9] Starting Ebgliseu backend server...
+echo [8/9] Starting Engliseu backend server...
 :: =============================================================
 
 echo [..] URL : %URL%
@@ -198,7 +198,7 @@ start "" "%URL%"
 echo [OK]  Browser opened
 
 echo.
-echo  [RUNNING] Ebgliseu is live at %URL%
+echo  [RUNNING] Engliseu is live at %URL%
 echo  Press Ctrl+C or close this window to stop.
 echo.
 

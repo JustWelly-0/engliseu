@@ -28,7 +28,7 @@ export default function Listening() {
   const [loading, setLoading] = useState(false);
   const [showTranscript, setShowTranscript] = useState(false);
   const [thinking, setThinking] = useState(false);
-  const [model] = useState(() => localStorage.getItem('ebgliseu-model') || null);
+  const [model] = useState(() => localStorage.getItem('engliseu-model') || null);
   const [selectedTopicId, setSelectedTopicId] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -139,13 +139,6 @@ export default function Listening() {
           </div>
         </div>
         <div className="header-actions">
-          <div className="mode-toggle">
-            {['easy', 'medium', 'hard'].map((d) => (
-              <button key={d} className={`mode-toggle-btn${difficulty === d ? ' active' : ''}`} onClick={() => setDifficulty(d)} style={{ textTransform: 'capitalize' }}>
-                {d}
-              </button>
-            ))}
-          </div>
           <ThinkingToggle thinking={thinking} onToggle={() => setThinking((t) => !t)} />
           <button className="btn-icon" onClick={() => setSettingsOpen(true)} style={{ width: '2.5rem', height: '2.5rem' }}>
             <span className="material-symbols-outlined" style={{ fontSize: '1.25rem' }}>settings</span>
@@ -189,15 +182,24 @@ export default function Listening() {
             </div>
             <StatusBadge status={status} text={statusText} />
             {exercise && !drawerOpen && (
-              <div style={{ display: 'flex', gap: '0.5rem' }}>
-                <button className="btn btn-ghost" style={{ fontSize: '0.75rem' }} onClick={() => setDrawerOpen(true)}>
-                  <span className="material-symbols-outlined" style={{ fontSize: '0.875rem' }}>tune</span>
-                  Change Topic
-                </button>
-                <button className="btn btn-ghost" style={{ fontSize: '0.75rem' }} onClick={resetExercise}>
-                  <span className="material-symbols-outlined" style={{ fontSize: '0.875rem' }}>refresh</span>
-                  New Exercise
-                </button>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem' }}>
+                <div className="mode-toggle">
+                  {['easy', 'medium', 'hard'].map((d) => (
+                    <button key={d} className={`mode-toggle-btn${difficulty === d ? ' active' : ''}`} onClick={() => setDifficulty(d)} style={{ textTransform: 'capitalize' }}>
+                      {d}
+                    </button>
+                  ))}
+                </div>
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <button className="btn btn-ghost" style={{ fontSize: '0.75rem' }} onClick={() => setDrawerOpen(true)}>
+                    <span className="material-symbols-outlined" style={{ fontSize: '0.875rem' }}>tune</span>
+                    Change Topic
+                  </button>
+                  <button className="btn btn-ghost" style={{ fontSize: '0.75rem' }} onClick={resetExercise}>
+                    <span className="material-symbols-outlined" style={{ fontSize: '0.875rem' }}>refresh</span>
+                    New Exercise
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -206,8 +208,16 @@ export default function Listening() {
           <div className={`topic-drawer${drawerOpen ? ' topic-drawer-open' : ''}`}>
             <div className="topic-drawer-content">
               <h2 style={{ fontSize: '1.125rem', fontWeight: 800, marginBottom: '0.25rem' }}>Pick a Topic</h2>
-              <p style={{ fontSize: '0.75rem', color: 'var(--on-surface-variant)', marginBottom: '1rem' }}>Choose a topic to start your listening exercise</p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', justifyContent: 'center', maxWidth: '32rem' }}>
+              <p style={{ fontSize: '0.75rem', color: 'var(--on-surface-variant)', marginBottom: '0.75rem' }}>Choose a topic to start your listening exercise</p>
+              {/* Difficulty toggle inside drawer */}
+              <div className="mode-toggle" style={{ marginBottom: '1rem' }}>
+                {['easy', 'medium', 'hard'].map((d) => (
+                  <button key={d} className={`mode-toggle-btn${difficulty === d ? ' active' : ''}`} onClick={() => setDifficulty(d)} style={{ textTransform: 'capitalize' }}>
+                    {d}
+                  </button>
+                ))}
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', justifyContent: 'center', maxWidth: '32rem', maxHeight: '10rem', overflowY: 'auto' }}>
                 {filteredTopics.length === 0 ? (
                   <p style={{ fontSize: '0.8125rem', color: 'var(--outline)' }}>No topics for this difficulty.</p>
                 ) : (
@@ -273,9 +283,9 @@ export default function Listening() {
           {/* Result */}
           <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
             <h3 className="section-title" style={{ fontSize: '1rem', marginBottom: '0.75rem' }}>Result</h3>
-            <div style={{ flex: 1, overflowY: 'auto' }}>
+            <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
               {!result ? (
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', padding: '2rem 1rem', color: 'var(--outline)', textAlign: 'center' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', padding: '2rem 1rem', color: 'var(--outline)', textAlign: 'center', flex: 1 }}>
                   <span className="material-symbols-outlined" style={{ fontSize: '2rem', opacity: 0.3 }}>quiz</span>
                   <p style={{ fontSize: '0.8125rem' }}>{exercise ? 'Submit your answer to see results' : 'Results will appear here'}</p>
                 </div>

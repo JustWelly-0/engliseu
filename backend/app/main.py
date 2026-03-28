@@ -15,18 +15,18 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Startup / shutdown events."""
-    logger.info("Starting Ebgliseu backend...")
+    logger.info("Starting Engliseu backend...")
     ollama_ok = await llm_service.check_ollama()
     if ollama_ok:
         logger.info("Ollama is running and reachable.")
     else:
         logger.warning("Ollama is not reachable! Make sure it's running.")
     yield
-    logger.info("Shutting down Ebgliseu backend...")
+    logger.info("Shutting down Engliseu backend...")
 
 
 app = FastAPI(
-    title="Ebgliseu",
+    title="Engliseu",
     description="English Speaking Practice Platform",
     version="1.0.0",
     lifespan=lifespan,

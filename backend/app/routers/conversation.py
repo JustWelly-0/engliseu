@@ -2,7 +2,7 @@ import logging
 import time
 from fastapi import APIRouter
 from app.services import llm_service
-from app.services.llm_service import parse_json, clean_json
+from app.services.llm_service import parse_json, clean_json, clean_display_text
 from app.utils.prompts import (
     INTERMEDIATE_SYSTEM,
     ADVANCED_SYSTEM,
@@ -47,6 +47,15 @@ async def generate_script(
     raw = await llm_service.generate(prompt=prompt, system=system, model=model, thinking=thinking, json_mode=True)
     data = parse_json(raw, {"topic": topic_text, "turns": []})
 
+    # Clean IPA artifacts from turn text fields
+    for turn in data.get("turns", []):
+        if "text" in turn:
+            if isinstance(turn["text"], dict):
+                turn["text"] = turn["text"].get("text", str(turn["text"]))
+            turn["text"] = clean_display_text(str(turn["text"]))
+        if isinstance(turn.get("words"), list):
+            turn["words"] = [w for w in turn["words"] if isinstance(w, dict) and w.get("word")]
+
     elapsed = round((time.time() - t0) * 1000)
     turn_count = len(data.get("turns", []))
     logger.info("[Conversation] Script generated: %d turns in %dms", turn_count, elapsed)
@@ -68,18 +77,39 @@ async def generate_response(
     logger.info("[Conversation] Real-time respond: level=%s user_msg='%s' model=%s", level, user_message[:80], model)
     t0 = time.time()
 
-    prompt = f"""Conversation so far:
-{conversation_history}
+    if conversation_history.strip():
+        context = f"Conversation so far:\n{conversation_history}\n\nUser just said: {user_message}"
+    else:
+        context = f"The user wants to start a conversation. They said: {user_message}"
 
-User just said: {user_message}
+    prompt = f"""{context}
 
-Generate Edge's natural response. Include IPA for any words the user should learn.
-Respond in JSON: {{"role": "agent", "text": "response", "words": [{{"word": "example", "ipa": "ɪɡˈzæmpəl"}}]}}"""
+Generate Edge's natural conversational response (1-3 sentences).
+Include IPA for 1-3 key vocabulary words the user should learn.
+The "text" field must be plain English only — no IPA, phonetic symbols, or emojis in the text.
+Respond in JSON: {{"text": "your response here", "words": [{{"word": "example", "ipa": "ɪɡˈzæmpəl"}}]}}"""
 
     raw = await llm_service.generate(prompt=prompt, system=system, model=model, thinking=thinking, json_mode=True)
-    data = parse_json(raw, {"role": "agent", "text": raw, "words": []})
+    data = parse_json(raw, {"role": "agent", "text": "", "words": []})
+    # Extract text robustly
     if not data.get("text"):
-        data["text"] = clean_json(raw) or raw
+        # Try to extract from raw JSON
+        try:
+            import json
+            parsed = json.loads(clean_json(raw))
+            data["text"] = parsed.get("text", "") or parsed.get("response", "") or raw
+        except Exception:
+            data["text"] = raw
+    # Ensure text is a string, not a nested object
+    if isinstance(data.get("text"), dict):
+        data["text"] = data["text"].get("text", str(data["text"]))
+    # Clean IPA artifacts, emojis, and leaked JSON from text
+    data["text"] = clean_display_text(str(data["text"]))
+    # Also clean each turn text in the words array if present
+    if isinstance(data.get("words"), list):
+        data["words"] = [w for w in data["words"] if isinstance(w, dict) and w.get("word")]
+    if not data["text"]:
+        data["text"] = "I'd love to talk about that! What would you like to discuss?"
 
     elapsed = round((time.time() - t0) * 1000)
     logger.info("[Conversation] Response generated in %dms: '%s'", elapsed, data["text"][:80])

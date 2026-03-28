@@ -129,11 +129,16 @@ html, body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 2rem;
-  height: 5rem;
-  background: var(--header-bg);
+  padding: 0 1.5rem;
+  height: 4rem;
+  background: transparent;
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
+  max-width: 80rem;
+  margin: 0 auto;
+}
+.header-bar > * {
+  max-width: 80rem;
 }
 .header-logo {
   font-size: 1.5rem;
@@ -431,18 +436,30 @@ html, body {
 .conversation-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1.5rem;
+  gap: 1rem;
 }
 @media (min-width: 1024px) {
-  .conversation-grid { grid-template-columns: 5fr 7fr; }
+  .conversation-grid { grid-template-columns: 1fr 1fr; }
+}
+
+.beginner-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  flex: 1;
+  min-height: 0;
+}
+@media (min-width: 768px) {
+  .beginner-grid { grid-template-columns: 1fr 1fr; }
 }
 
 .level-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1.5rem;
+  gap: 1rem;
 }
 @media (min-width: 640px) { .level-grid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1024px) { .level-grid { grid-template-columns: repeat(4, 1fr); } }
 
 .level-card {
   display: flex;
@@ -859,18 +876,16 @@ html, body {
   backdrop-filter: blur(60px);
   border: 1px solid var(--ghost-border);
   border-radius: var(--card-radius);
-  padding: 3rem;
+  padding: 2rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   box-shadow: var(--ambient-shadow);
   position: relative;
   overflow: hidden;
-  min-height: 26rem;
   justify-content: center;
 }
 /* Compact variant used on Listening page */
-.learning-card[style*="minHeight: unset"] { min-height: unset !important; }
 .learning-card-mesh {
   position: absolute;
   inset: 0;
@@ -880,19 +895,20 @@ html, body {
               radial-gradient(at 100% 100%, var(--surface) 0%, transparent 50%);
 }
 .learning-word {
-  font-size: clamp(4rem, 10vw, 7rem);
+  font-size: clamp(2.5rem, 8vw, 5rem);
   font-weight: 900;
   color: var(--on-surface);
   letter-spacing: -0.04em;
   text-align: center;
+  line-height: 1.1;
 }
 .learning-ipa {
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   font-weight: 500;
   color: color-mix(in srgb, var(--primary) 80%, transparent);
   letter-spacing: 0.1em;
   font-family: monospace;
-  margin-top: 0.5rem;
+  margin-top: 0.375rem;
 }
 
 .edge-section {
@@ -975,7 +991,7 @@ html, body {
   height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding: 5.5rem 1.5rem 1rem;
+  padding: 5rem 1.5rem 1rem;
   max-width: 80rem;
   margin: 0 auto;
   overflow: hidden;
@@ -983,18 +999,21 @@ html, body {
 }
 .app-layout-full > * { min-height: 0; }
 
-/* ─── Settings Modal ─── */
+/* ─── Settings Dropdown ─── */
 .settings-modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: transparent;
   display: flex;
   align-items: flex-start;
   justify-content: flex-end;
-  padding: 5.5rem 1.5rem 1.5rem;
+  /* Align right edge with the content area padding (same as navbar & cards) */
+  padding: 4rem max(1.5rem, calc((100vw - 80rem) / 2 + 1.5rem)) 0 0;
+}
+@keyframes settingsDrop {
+  from { opacity: 0; transform: translateY(-0.5rem) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 .settings-modal {
   background: var(--surface-container);
@@ -1003,7 +1022,47 @@ html, body {
   padding: 1.5rem;
   width: 22rem;
   max-width: calc(100vw - 3rem);
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--ambient-shadow);
+  animation: settingsDrop 0.22s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+/* ─── Loading / Splash Screen ─── */
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  opacity: 1;
+  transition: opacity 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.loading-screen-out {
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes splashRise {
+  from { opacity: 0; transform: translateY(2rem); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes splashTag {
+  from { opacity: 0; transform: translateY(0.75rem); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes splashBar {
+  0%, 100% { transform: scaleY(0.2); opacity: 0.35; }
+  50%       { transform: scaleY(1);   opacity: 1; }
+}
+@keyframes splashGlow {
+  0%, 100% { opacity: 0.25; transform: scale(0.9); }
+  50%       { opacity: 0.55; transform: scale(1.1); }
+}
+@keyframes splashDot {
+  0%, 100% { opacity: 0.3; transform: scale(0.7); }
+  50%       { opacity: 1;   transform: scale(1); }
 }
 
 /* ─── Conversation mode toggle pill ─── */

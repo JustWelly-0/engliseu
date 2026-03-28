@@ -37,10 +37,10 @@ export default function Conversation() {
   const [topicSelected, setTopicSelected] = useState(false);
   const [selectedTopicId, setSelectedTopicId] = useState(null);
   const [thinking, setThinking] = useState(false);
-  const [model] = useState(() => localStorage.getItem('ebgliseu-model') || null);
+  const [model] = useState(() => localStorage.getItem('engliseu-model') || null);
   const [drawerOpen, setDrawerOpen] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [convMode, setConvMode] = useState(() => localStorage.getItem('ebgliseu-conv-mode') || 'one-shot');
+  const [convMode, setConvMode] = useState(() => localStorage.getItem('engliseu-conv-mode') || 'one-shot');
   const [activeTopic, setActiveTopic] = useState('');
 
   const logEndRef = useRef(null);
@@ -50,7 +50,7 @@ export default function Conversation() {
   }, [conversationLog]);
 
   useEffect(() => {
-    localStorage.setItem('ebgliseu-conv-mode', convMode);
+    localStorage.setItem('engliseu-conv-mode', convMode);
   }, [convMode]);
 
   const loadTopics = useCallback(async () => {
@@ -292,16 +292,6 @@ export default function Conversation() {
           </div>
         </div>
         <div className="header-actions">
-          <div className="mode-toggle">
-            <button className={`mode-toggle-btn${convMode === 'one-shot' ? ' active' : ''}`} onClick={() => setConvMode('one-shot')}>
-              <span className="material-symbols-outlined" style={{ fontSize: '0.875rem' }}>description</span>
-              Script
-            </button>
-            <button className={`mode-toggle-btn${convMode === 'real-time' ? ' active' : ''}`} onClick={() => setConvMode('real-time')}>
-              <span className="material-symbols-outlined" style={{ fontSize: '0.875rem' }}>bolt</span>
-              Live
-            </button>
-          </div>
           <ThinkingToggle thinking={thinking} onToggle={() => setThinking((t) => !t)} />
           <button className="btn-icon" onClick={() => setSettingsOpen(true)} style={{ width: '2.5rem', height: '2.5rem' }}>
             <span className="material-symbols-outlined" style={{ fontSize: '1.25rem' }}>settings</span>
@@ -325,15 +315,27 @@ export default function Conversation() {
             <TalkButton isRecording={isRecording} onClick={handleTalk} disabled={talkDisabled} />
             <StatusBadge status={status} text={statusText} />
             {topicSelected && !drawerOpen && (
-              <div style={{ display: 'flex', gap: '0.5rem' }}>
-                <button className="btn btn-ghost" style={{ fontSize: '0.75rem' }} onClick={() => setDrawerOpen(true)}>
-                  <span className="material-symbols-outlined" style={{ fontSize: '0.875rem' }}>tune</span>
-                  Change Topic
-                </button>
-                <button className="btn btn-ghost" style={{ fontSize: '0.75rem' }} onClick={resetConversation}>
-                  <span className="material-symbols-outlined" style={{ fontSize: '0.875rem' }}>refresh</span>
-                  Reset
-                </button>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem' }}>
+                <div className="mode-toggle">
+                  <button className={`mode-toggle-btn${convMode === 'one-shot' ? ' active' : ''}`} onClick={() => setConvMode('one-shot')}>
+                    <span className="material-symbols-outlined" style={{ fontSize: '0.875rem' }}>description</span>
+                    Script
+                  </button>
+                  <button className={`mode-toggle-btn${convMode === 'real-time' ? ' active' : ''}`} onClick={() => setConvMode('real-time')}>
+                    <span className="material-symbols-outlined" style={{ fontSize: '0.875rem' }}>bolt</span>
+                    Live
+                  </button>
+                </div>
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <button className="btn btn-ghost" style={{ fontSize: '0.75rem' }} onClick={() => setDrawerOpen(true)}>
+                    <span className="material-symbols-outlined" style={{ fontSize: '0.875rem' }}>tune</span>
+                    Change Topic
+                  </button>
+                  <button className="btn btn-ghost" style={{ fontSize: '0.75rem' }} onClick={resetConversation}>
+                    <span className="material-symbols-outlined" style={{ fontSize: '0.875rem' }}>refresh</span>
+                    Reset
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -342,9 +344,20 @@ export default function Conversation() {
           <div className={`topic-drawer${drawerOpen ? ' topic-drawer-open' : ''}`}>
             <div className="topic-drawer-content">
               <h2 style={{ fontSize: '1.125rem', fontWeight: 800, marginBottom: '0.25rem' }}>Pick a Topic</h2>
-              <p style={{ fontSize: '0.75rem', color: 'var(--on-surface-variant)', marginBottom: '1rem' }}>
+              <p style={{ fontSize: '0.75rem', color: 'var(--on-surface-variant)', marginBottom: '0.75rem' }}>
                 Enter your own or choose from suggestions
               </p>
+              {/* Mode toggle inside drawer */}
+              <div className="mode-toggle" style={{ marginBottom: '1rem' }}>
+                <button className={`mode-toggle-btn${convMode === 'one-shot' ? ' active' : ''}`} onClick={() => setConvMode('one-shot')}>
+                  <span className="material-symbols-outlined" style={{ fontSize: '0.875rem' }}>description</span>
+                  Script
+                </button>
+                <button className={`mode-toggle-btn${convMode === 'real-time' ? ' active' : ''}`} onClick={() => setConvMode('real-time')}>
+                  <span className="material-symbols-outlined" style={{ fontSize: '0.875rem' }}>bolt</span>
+                  Live
+                </button>
+              </div>
               <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem', width: '100%', maxWidth: '24rem' }}>
                 <input
                   className="input-glass"
@@ -358,7 +371,7 @@ export default function Conversation() {
                   {loading ? '...' : 'Go'}
                 </button>
               </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', justifyContent: 'center', maxWidth: '32rem' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', justifyContent: 'center', maxWidth: '32rem', maxHeight: '10rem', overflowY: 'auto' }}>
                 {topics.map((t) => (
                   <button
                     key={t.id}
@@ -422,7 +435,7 @@ export default function Conversation() {
               {convMode === 'one-shot' ? (
                 /* One-shot script display */
                 !topicSelected ? (
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', padding: '2rem 1rem', color: 'var(--outline)', textAlign: 'center' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', padding: '2rem 1rem', color: 'var(--outline)', textAlign: 'center', height: '100%', minHeight: '8rem' }}>
                     <span className="material-symbols-outlined" style={{ fontSize: '2rem', opacity: 0.3 }}>description</span>
                     <p style={{ fontSize: '0.8125rem' }}>Select a topic to see the script</p>
                   </div>
@@ -432,13 +445,16 @@ export default function Conversation() {
                     <p style={{ fontSize: '1rem', fontWeight: 600, lineHeight: 1.8, color: 'var(--on-surface)' }}>&ldquo;{currentTurn.text}&rdquo;</p>
                     {currentTurn.words && currentTurn.words.length > 0 && (
                       <div style={{ marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid var(--ghost-border)' }}>
-                        <p className="section-label" style={{ marginBottom: '0.375rem' }}>Word Breakdown</p>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem 0.75rem' }}>
+                        <p className="section-label" style={{ marginBottom: '0.5rem' }}>Pronunciation Guide</p>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                           {currentTurn.words.map((w, i) => (
-                            <span key={i} style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: '0.125rem' }}>
-                              <span style={{ fontWeight: 600, fontSize: '0.875rem' }}>{w.word}</span>
-                              {w.ipa && <span className="word-ipa" style={{ fontSize: '0.5625rem' }}>/{w.ipa}/</span>}
-                            </span>
+                            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.375rem 0.625rem', background: 'var(--surface-container-lowest)', borderRadius: '0.5rem' }}>
+                              <span style={{ fontWeight: 700, fontSize: '0.9375rem', minWidth: '4rem' }}>{w.word}</span>
+                              {w.ipa && <span style={{ fontFamily: 'monospace', fontSize: '0.8125rem', color: 'var(--primary)' }}>/{w.ipa}/</span>}
+                              <button className="btn-icon" style={{ marginLeft: 'auto', width: '1.75rem', height: '1.75rem' }} onClick={() => replaySlow(w.word)} title={`Hear "${w.word}"`}>
+                                <span className="material-symbols-outlined" style={{ fontSize: '0.875rem' }}>volume_up</span>
+                              </button>
+                            </div>
                           ))}
                         </div>
                       </div>
@@ -463,7 +479,7 @@ export default function Conversation() {
                 /* Real-time: show last Edge response words */
                 <>
                   {conversationLog.filter((t) => t.role === 'agent').length === 0 ? (
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', padding: '2rem 1rem', color: 'var(--outline)', textAlign: 'center' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', padding: '2rem 1rem', color: 'var(--outline)', textAlign: 'center', height: '100%', minHeight: '8rem' }}>
                       <span className="material-symbols-outlined" style={{ fontSize: '2rem', opacity: 0.3 }}>bolt</span>
                       <p style={{ fontSize: '0.8125rem' }}>Start a conversation — Edge responds dynamically</p>
                     </div>
