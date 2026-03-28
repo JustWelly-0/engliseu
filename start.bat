@@ -41,12 +41,12 @@ if %errorlevel% neq 0 (
 )
 for /f "tokens=*" %%v in ('node --version') do echo [OK]  Node.js %%v found
 
-npm --version >nul 2>&1
+call npm --version >nul 2>&1
 if %errorlevel% neq 0 (
     echo [ERR] npm not found. Re-install Node.js.
     pause & exit /b 1
 )
-for /f "tokens=*" %%v in ('npm --version') do echo [OK]  npm %%v found
+for /f "tokens=*" %%v in ('call npm --version') do echo [OK]  npm %%v found
 
 ollama --version >nul 2>&1
 if %errorlevel% neq 0 (
@@ -71,18 +71,20 @@ if %errorlevel% neq 0 (
     timeout /t 1 /nobreak >nul
     set /a WAIT+=1
     curl -sf http://localhost:11434/api/tags >nul 2>&1
-    if !errorlevel! equ 0 goto OLLAMA_READY
+    if !errorlevel! equ 0 (
+        echo [OK]  Ollama ready (took !WAIT!s^)
+        goto OLLAMA_DONE
+    )
     if !WAIT! geq 20 (
         echo [ERR] Ollama failed to start after 20s. Try: ollama serve
         pause & exit /b 1
     )
     echo [..] Still waiting... (!WAIT!/20)
     goto OLLAMA_WAIT
-    :OLLAMA_READY
-    echo [OK]  Ollama ready (took !WAIT!s^)
 ) else (
     echo [OK]  Ollama already running
 )
+:OLLAMA_DONE
 
 :: =============================================================
 echo.
@@ -107,13 +109,25 @@ echo [..] Location: %VENV%
 if not exist "%VENV%" (
     echo [..] No .venv found -- creating one now...
     python -m venv "%VENV%"
+    if %errorlevel% neq 0 (
+        echo [ERR] Failed to create .venv at %VENV%
+        pause & exit /b 1
+    )
     echo [OK]  .venv created
 ) else (
     echo [OK]  .venv already exists -- reusing
 )
 
 echo [..] Activating .venv...
+if not exist "%VENV%\Scripts\activate.bat" (
+    echo [ERR] Missing activation script: %VENV%\Scripts\activate.bat
+    pause & exit /b 1
+)
 call "%VENV%\Scripts\activate.bat"
+if %errorlevel% neq 0 (
+    echo [ERR] Failed to activate .venv
+    pause & exit /b 1
+)
 echo [OK]  Python environment active
 for /f "tokens=*" %%v in ('python --version 2^>^&1') do echo [..]  Python: %%v
 for /f "tokens=*" %%p in ('where python') do echo [..]  Binary: %%p
@@ -136,13 +150,13 @@ echo [6/9] Setting up frontend (Node.js^)...
 if not exist "%FRONTEND%\node_modules" (
     echo [..] node_modules not found -- running npm install (first run^)...
     cd /d "%FRONTEND%"
-    npm install
+    call npm install
     echo [OK]  npm packages installed
 ) else (
     echo [OK]  node_modules already present
     echo [..] Running npm install to sync packages...
     cd /d "%FRONTEND%"
-    npm install --silent
+    call npm install --silent
     echo [OK]  Frontend dependencies up to date
 )
 
@@ -154,7 +168,7 @@ echo [7/9] Building frontend for production...
 echo [..] Working directory: %FRONTEND%
 echo [..] Running: npm run build
 cd /d "%FRONTEND%"
-npm run build
+call npm run build
 echo [OK]  Frontend built successfully ^(output: frontend\dist\^)
 
 :: =============================================================
